@@ -53,9 +53,13 @@ export default function HomeClient({
   const heroContentRef = useRef<HTMLDivElement>(null);
   const heroHeadingRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const { scrollYProgress: heroLogoScrollProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end -25%"],
+  });
   const heroImageY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
   const heroTextY = useTransform(scrollYProgress, [0, 1], ["0%", "65%"]);
-  const heroLogoY = useTransform(scrollYProgress, [0, 1], [0, logoScrollDistance]);
+  const heroLogoY = useTransform(heroLogoScrollProgress, [0, 1], [0, logoScrollDistance]);
 
   useEffect(() => {
     const updateLogoScrollDistance = () => {
@@ -139,10 +143,16 @@ export default function HomeClient({
         heroLetters.forEach((letter, index) => {
           const bounds = letter.getBoundingClientRect();
           gsap.set(letter, {
-            x: logoCenterX - (bounds.left + bounds.width / 2),
-            y: logoCenterY - (bounds.top + bounds.height / 2),
-            scale: desktopReveal ? 0.38 : 0.55,
-            rotation: index % 2 === 0 ? -3 : 3,
+            x: desktopReveal
+              ? logoCenterX - (bounds.left + bounds.width / 2)
+              : index % 2 === 0
+                ? -10
+                : 10,
+            y: desktopReveal
+              ? logoCenterY - (bounds.top + bounds.height / 2)
+              : 10,
+            scale: desktopReveal ? 0.38 : 1,
+            rotation: desktopReveal ? (index % 2 === 0 ? -3 : 3) : 0,
             autoAlpha: 0,
             transformOrigin: "50% 50%",
           });
@@ -225,9 +235,9 @@ export default function HomeClient({
               y: 0,
               scale: 1,
               rotation: 0,
-              duration: 0.72,
-              stagger: 0.045,
-              ease: "power3.out",
+              duration: 0.36,
+              stagger: 0.025,
+              ease: "steps(4)",
             },
             headingRevealStart
           );
@@ -284,10 +294,11 @@ export default function HomeClient({
 
   useEffect(() => {
     const logo = heroLogoWrapperRef.current;
+    const logoMark = heroLogoRef.current;
     const philosophy = philosophyRef.current;
     const lightLogo = heroLogoLightRef.current;
     const brownLogo = heroLogoBrownRef.current;
-    if (!logo || !philosophy || !lightLogo || !brownLogo) return;
+    if (!logo || !logoMark || !philosophy || !lightLogo || !brownLogo) return;
 
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
@@ -323,7 +334,24 @@ export default function HomeClient({
         );
       });
 
-      media.add("(max-width: 1279px)", () => {
+      media.add("(max-width: 639px)", () => {
+        gsap.fromTo(
+          logoMark,
+          { clipPath: "inset(0% 0% 0% 0%)" },
+          {
+            clipPath: "inset(0% 0% 100% 0%)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: philosophy,
+              start: "top 68%",
+              end: "top 60%",
+              scrub: true,
+            },
+          }
+        );
+      });
+
+      media.add("(min-width: 640px) and (max-width: 1279px)", () => {
         gsap.fromTo(
           logo,
           { autoAlpha: 1 },

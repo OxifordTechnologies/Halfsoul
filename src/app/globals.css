@@ -96,8 +96,9 @@ body {
   .home-hero-logo {
     left: 24px;
     right: auto;
-    top: 32%;
+    top: 46%;
     width: clamp(4rem, 24vw, 6rem);
+    z-index: 5;
   }
 }
 
