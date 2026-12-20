@@ -5,8 +5,8 @@ import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import DesignValueCards from "@/components/DesignValueCards";
 import HouseDiveVisual from "@/components/HouseDiveVisual";
-import { BRAND_DESIGN_VALUES } from "@/lib/brand";
 import { APPROACH_STEPS } from "@/lib/sample-data";
 
 export const metadata: Metadata = {
@@ -98,21 +98,7 @@ export default function AboutPage() {
                 Principles That Guide Every Line
               </h2>
             </div>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {BRAND_DESIGN_VALUES.map((val) => (
-                <div
-                  key={val.title}
-                  className="rounded-2xl border border-[#D9C2AD]/60 bg-white/65 p-7 space-y-3"
-                >
-                  <h3 className="text-lg font-semibold text-[#262626]">
-                    {val.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-[#262626]/75">
-                    {val.description}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <DesignValueCards />
           </div>
         </section>
 

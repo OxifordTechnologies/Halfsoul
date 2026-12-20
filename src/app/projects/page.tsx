@@ -25,19 +25,30 @@ export default function ProjectsPage() {
               fill
               priority
               sizes="100vw"
-              className="h-full w-full object-cover"
+              className="portfolio-hero-image h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#262626]/90 via-[#262626]/45 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#262626]/90 via-transparent to-[#262626]/20" />
           </div>
           <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 lg:px-12">
-            <p className="mb-5 text-[10px] font-semibold tracking-[0.28em] uppercase text-[#D9C2AD]">
+            <p className="portfolio-hero-kicker mb-5 flex items-center gap-3 text-[10px] font-semibold tracking-[0.28em] uppercase text-[#D9C2AD]">
+              <span aria-hidden="true" className="h-px w-8 bg-[#D9C2AD]" />
               Portfolio · Selected Work
             </p>
-            <h1 className="max-w-5xl text-[clamp(3rem,7vw,6.5rem)] font-semibold leading-[0.88] tracking-[-0.06em]">
-              SPACES SHAPED
-              <br />
-              <span className="font-light italic text-[#D9C2AD]">WITH SOUL.</span>
+            <h1 className="max-w-5xl text-[clamp(3rem,8vw,7.5rem)] font-semibold leading-[0.86] tracking-[-0.065em]">
+              <span className="block overflow-hidden pb-[0.08em]">
+                <span className="portfolio-hero-title-line block">SPACES</span>
+              </span>
+              <span className="block overflow-hidden pb-[0.08em]">
+                <span className="portfolio-hero-title-line portfolio-hero-title-line--second block font-serif font-light italic tracking-[-0.04em] text-[#D9C2AD]">
+                  SHAPED
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.08em]">
+                <span className="portfolio-hero-title-line portfolio-hero-title-line--third block text-[0.48em] font-medium tracking-[0.08em]">
+                  WITH SOUL.
+                </span>
+              </span>
             </h1>
           </div>
         </section>

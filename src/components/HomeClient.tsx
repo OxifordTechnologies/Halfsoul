@@ -22,6 +22,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRAND_DESIGN_VALUES } from "@/lib/brand";
 import ContactForm from "@/components/ContactForm";
+import DesignValueCards from "@/components/DesignValueCards";
 import {
   ProjectItem,
   ServiceItem,
@@ -40,6 +41,7 @@ export default function HomeClient({
 }: HomeClientProps) {
   const [activeStudioValue, setActiveStudioValue] = useState(0);
   const [logoScrollDistance, setLogoScrollDistance] = useState(0);
+  const [logoHorizontalDistance, setLogoHorizontalDistance] = useState(0);
   const prefersReducedMotion = useReducedMotion();
   const selectedStudioValue = BRAND_DESIGN_VALUES[activeStudioValue];
   const approachRef = useRef<HTMLDivElement>(null);
@@ -57,14 +59,28 @@ export default function HomeClient({
     target: heroRef,
     offset: ["start start", "end -25%"],
   });
+  const { scrollYProgress: aboutLogoScrollProgress } = useScroll({
+    target: philosophyRef,
+    offset: ["start 75%", "start 50%"],
+  });
   const heroImageY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
   const heroTextY = useTransform(scrollYProgress, [0, 1], ["0%", "65%"]);
   const heroLogoY = useTransform(heroLogoScrollProgress, [0, 1], [0, logoScrollDistance]);
+  const heroLogoX = useTransform(
+    aboutLogoScrollProgress,
+    [0, 1],
+    [0, logoHorizontalDistance]
+  );
 
   useEffect(() => {
     const updateLogoScrollDistance = () => {
+      const mobile = window.innerWidth < 640;
+      const logoWidth = heroLogoWrapperRef.current?.getBoundingClientRect().width ?? 0;
       setLogoScrollDistance(
-        window.innerHeight * (window.innerWidth < 640 ? 0.18 : 0.03)
+        window.innerHeight * (mobile ? 0.18 : 0.03)
+      );
+      setLogoHorizontalDistance(
+        mobile ? Math.max(0, window.innerWidth - logoWidth - 48) : 0
       );
     };
 
@@ -272,17 +288,18 @@ export default function HomeClient({
       if (approachRef.current) {
         gsap.fromTo(
           approachRef.current.querySelectorAll("[data-approach-step]"),
-          { y: 24, opacity: 0.35 },
+          { y: 48, opacity: 0, scale: 0.96 },
           {
             y: 0,
             opacity: 1,
-            stagger: 0.12,
-            ease: "power2.out",
+            scale: 1,
+            duration: 0.72,
+            stagger: 0.22,
+            ease: "power3.out",
             scrollTrigger: {
               trigger: approachRef.current,
-              start: "top 72%",
-              end: "bottom 40%",
-              scrub: 1,
+              start: "top 82%",
+              toggleActions: "play none none reverse",
             },
           }
         );
@@ -335,20 +352,8 @@ export default function HomeClient({
       });
 
       media.add("(max-width: 639px)", () => {
-        gsap.fromTo(
-          logoMark,
-          { clipPath: "inset(0% 0% 0% 0%)" },
-          {
-            clipPath: "inset(0% 0% 100% 0%)",
-            ease: "none",
-            scrollTrigger: {
-              trigger: philosophy,
-              start: "top 68%",
-              end: "top 60%",
-              scrub: true,
-            },
-          }
-        );
+        gsap.set(logo, { autoAlpha: 1 });
+        gsap.set(logoMark, { clipPath: "inset(0% 0% 0% 0%)" });
       });
 
       media.add("(min-width: 640px) and (max-width: 1279px)", () => {
@@ -432,9 +437,9 @@ export default function HomeClient({
             </p>
             <p
               data-hero-copy
-              className="mt-[clamp(0.75rem,2.5svh,1.25rem)] max-w-xl text-sm leading-relaxed text-[#F6F3EE]/82 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)] sm:text-lg"
+              className="mt-[clamp(0.75rem,2.5svh,1.25rem)] max-w-xl text-sm font-normal leading-7 tracking-[0.01em] text-[#F6F3EE]/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)] sm:text-base sm:leading-7 lg:text-lg lg:leading-8"
             >
-              Thoughtfully designed spaces. Timeless materials. A feeling that stays.
+              Thoughtfully designed spaces. Timeless materials. A feeling that stays. We shape homes and workspaces around the way you live and work.
             </p>
             <p
               data-hero-copy
@@ -648,21 +653,7 @@ export default function HomeClient({
               Principles That Guide Every Line
             </h2>
           </div>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {BRAND_DESIGN_VALUES.map((value) => (
-              <article
-                key={value.title}
-                className="space-y-3 rounded-2xl border border-[#D9C2AD]/60 bg-white/65 p-7"
-              >
-                <h3 className="text-lg font-semibold text-[#262626]">
-                  {value.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-[#262626]/75">
-                  {value.description}
-                </p>
-              </article>
-            ))}
-          </div>
+          <DesignValueCards />
         </div>
       </section>
 
@@ -681,13 +672,15 @@ export default function HomeClient({
               <article
                 data-approach-step
                 key={step.number}
-                className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+                className="group space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#D9C2AD]/45 hover:bg-white/[0.06] hover:shadow-[0_16px_40px_rgba(0,0,0,0.2)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
-                <span className="text-xs font-semibold tracking-[0.2em] text-[#D9C2AD]">
+                <span className="inline-block text-xs font-semibold tracking-[0.2em] text-[#D9C2AD] transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none">
                   {step.number}
                 </span>
-                <h3 className="text-lg font-medium">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-[#D9D9D9]/75">
+                <h3 className="text-lg font-medium transition-colors duration-300 group-hover:text-[#D9C2AD]">
+                  {step.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-[#D9D9D9]/75 transition-colors duration-300 group-hover:text-[#F6F3EE]/90">
                   {step.description}
                 </p>
               </article>
@@ -961,7 +954,7 @@ export default function HomeClient({
     </main>
       <motion.div
         ref={heroLogoWrapperRef}
-        style={{ y: heroLogoY }}
+        style={{ x: heroLogoX, y: heroLogoY }}
         aria-hidden="true"
         className="home-hero-logo pointer-events-none fixed left-auto right-[clamp(24px,6vw,96px)] top-[35%] z-30 w-[clamp(5rem,min(40vw,30svh),10rem)] -translate-y-1/2 lg:top-1/2 lg:w-[clamp(5rem,min(21vw,28svh),18rem)]"
       >
