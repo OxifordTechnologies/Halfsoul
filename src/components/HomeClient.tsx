@@ -39,6 +39,7 @@ export default function HomeClient({
   services,
 }: HomeClientProps) {
   const [activeStudioValue, setActiveStudioValue] = useState(0);
+  const [logoScrollDistance, setLogoScrollDistance] = useState(0);
   const prefersReducedMotion = useReducedMotion();
   const selectedStudioValue = BRAND_DESIGN_VALUES[activeStudioValue];
   const approachRef = useRef<HTMLDivElement>(null);
@@ -54,7 +55,19 @@ export default function HomeClient({
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroImageY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
   const heroTextY = useTransform(scrollYProgress, [0, 1], ["0%", "65%"]);
-  const heroLogoY = useTransform(scrollYProgress, [0, 1], ["0px", "3svh"]);
+  const heroLogoY = useTransform(scrollYProgress, [0, 1], [0, logoScrollDistance]);
+
+  useEffect(() => {
+    const updateLogoScrollDistance = () => {
+      setLogoScrollDistance(
+        window.innerHeight * (window.innerWidth < 640 ? 0.18 : 0.03)
+      );
+    };
+
+    updateLogoScrollDistance();
+    window.addEventListener("resize", updateLogoScrollDistance);
+    return () => window.removeEventListener("resize", updateLogoScrollDistance);
+  }, []);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
