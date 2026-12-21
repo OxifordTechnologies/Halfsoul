@@ -8,6 +8,9 @@
     "start": "next start",
     "lint": "eslint"
   },
+  "prisma": {
+    "seed": "node prisma/seed-admin.mjs"
+  },
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "@react-three/drei": "^10.7.9",

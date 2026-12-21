@@ -76,13 +76,13 @@ export default function Navbar() {
             className="group flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BF9B7A] rounded-md"
             aria-label="HALF SOUL INTERIORS Home"
           >
-            <div className="relative h-9 w-9 overflow-hidden rounded-full">
+            <div className="relative h-9 w-9 overflow-hidden rounded-full bg-[#D9C2AD]">
               <Image
                 src="/brand/half soul circle logo.jpeg"
                 alt="HALF SOUL circle logo"
                 fill
                 sizes="36px"
-                className="object-cover"
+                className="object-cover scale-[1.05]"
                 priority
               />
             </div>

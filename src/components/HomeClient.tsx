@@ -23,6 +23,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRAND_DESIGN_VALUES } from "@/lib/brand";
 import ContactForm from "@/components/ContactForm";
 import DesignValueCards from "@/components/DesignValueCards";
+import ServicesExperience from "@/components/ServicesExperience";
 import {
   ProjectItem,
   ServiceItem,
@@ -77,7 +78,7 @@ export default function HomeClient({
       const mobile = window.innerWidth < 640;
       const logoWidth = heroLogoWrapperRef.current?.getBoundingClientRect().width ?? 0;
       setLogoScrollDistance(
-        window.innerHeight * (mobile ? 0.18 : 0.03)
+        window.innerHeight * (mobile ? -0.22 : 0.03)
       );
       setLogoHorizontalDistance(
         mobile ? Math.max(0, window.innerWidth - logoWidth - 48) : 0
@@ -354,6 +355,16 @@ export default function HomeClient({
       media.add("(max-width: 639px)", () => {
         gsap.set(logo, { autoAlpha: 1 });
         gsap.set(logoMark, { clipPath: "inset(0% 0% 0% 0%)" });
+        gsap.to(logo, {
+          autoAlpha: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: philosophy,
+            start: "bottom 72%",
+            end: "bottom 48%",
+            scrub: true,
+          },
+        });
       });
 
       media.add("(min-width: 640px) and (max-width: 1279px)", () => {
@@ -382,7 +393,7 @@ export default function HomeClient({
 
   return (
     <>
-    <main className="flex-1 overflow-hidden">
+    <main className="flex-1 overflow-x-clip">
       {/* Cinematic hero */}
       <section id="home" ref={heroRef} className="relative h-[100svh] scroll-mt-24 overflow-hidden bg-[#262626]">
         <motion.div ref={heroImageRef} style={{ y: heroImageY }} className="absolute inset-[-7%] z-0">
@@ -690,57 +701,12 @@ export default function HomeClient({
       </section>
       </div>
 
-      {/* Services */}
-      <section id="services" className="scroll-mt-24 bg-[#F6F3EE] py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="mb-12 max-w-3xl space-y-4">
-            <p className="text-xs font-medium tracking-[0.28em] uppercase text-[#734E39]">
-              Our Services
-            </p>
-            <h2 className="text-4xl font-semibold tracking-tight text-[#262626] sm:text-5xl">
-              Thoughtful Design, End to End.
-            </h2>
-            <p className="text-base leading-relaxed text-[#262626]/75">
-              From initial spatial planning to bespoke joinery and lighting
-              calibration, each service is tailored to bring balance and soul
-              into your space.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
-              <Link
-                key={service.id}
-                href={`/services/${service.slug}`}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[#D9C2AD]/60 bg-white/70 transition-all duration-300 hover:shadow-[0_20px_50px_rgba(115,78,57,0.1)]"
-              >
-                <div className="relative aspect-[16/10] overflow-hidden bg-[#D9D9D9]">
-                  <Image
-                    src={service.image}
-                    alt={service.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col justify-between space-y-4 p-7">
-                  <div className="space-y-2.5">
-                    <h3 className="text-xl font-semibold text-[#262626] transition-colors group-hover:text-[#734E39]">
-                      {service.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-[#262626]/75">
-                      {service.shortDescription}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 pt-2 text-xs font-semibold tracking-[0.15em] uppercase text-[#734E39]">
-                    <span>View Service Details</span>
-                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ServicesExperience
+        services={services}
+        journeyId="services"
+        serviceListId="home-service-list"
+        headingAs="h2"
+      />
 
       {/* Project portfolio */}
       <section id="projects" className="scroll-mt-24 bg-[#262626] py-24 text-[#F6F3EE] lg:py-32">
@@ -961,7 +927,7 @@ export default function HomeClient({
         <div className="relative aspect-square w-full">
           <div
             ref={heroLogoRef}
-            className="absolute inset-0 overflow-hidden rounded-full border-2 border-white/90 bg-[#D9C2AD] shadow-[0_18px_48px_rgba(0,0,0,0.38),0_4px_12px_rgba(0,0,0,0.2)]"
+            className="absolute inset-0 overflow-hidden rounded-full border-2 border-white/90 bg-[#D9C2AD] shadow-[0_10px_28px_rgba(115,78,57,0.22)]"
           >
             <div ref={heroLogoLightRef} className="absolute inset-0">
               <Image
@@ -970,7 +936,7 @@ export default function HomeClient({
                 fill
                 loading="eager"
                 sizes="(max-width: 1280px) 220px, 280px"
-                className="object-cover"
+                className="object-cover scale-[1.05]"
               />
             </div>
             <div

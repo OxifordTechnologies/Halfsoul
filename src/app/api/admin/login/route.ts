@@ -70,7 +70,8 @@ export async function POST(req: NextRequest) {
     });
 
     return res;
-  } catch {
+  } catch (error) {
+    console.error("Admin login failed:", error);
     return NextResponse.json(
       { error: "Authentication service unavailable." },
       { status: 500 }

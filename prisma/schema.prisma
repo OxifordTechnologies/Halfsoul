@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -90,9 +90,9 @@ model Service {
   shortDescription String
   description      String   @db.Text
   image            String
-  scopeOfWork      String[]
-  benefits         String[]
-  process          String[]
+  scopeOfWork      Json
+  benefits         Json
+  process          Json
   published        Boolean  @default(true)
   displayOrder     Int      @default(0)
   createdAt        DateTime @default(now())

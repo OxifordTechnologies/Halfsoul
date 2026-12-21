@@ -125,13 +125,13 @@ export default function CompanyChatbot() {
           >
             <header className="relative flex items-center justify-between gap-3 border-b border-[#D9C2AD]/25 bg-gradient-to-br from-[#262626] via-[#332922] to-[#734E39] px-4 py-4 text-[#F6F3EE]">
               <div className="flex min-w-0 items-center gap-3">
-                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#D9C2AD]/70 bg-[#F6F3EE] shadow-inner">
+                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#D9C2AD]/70 bg-[#D9C2AD] shadow-inner">
                   <Image
                     src="/brand/half soul circle logo.jpeg"
                     alt=""
                     fill
                     sizes="40px"
-                    className="object-cover"
+                    className="object-cover scale-[1.05]"
                   />
                 </div>
                 <div className="min-w-0">

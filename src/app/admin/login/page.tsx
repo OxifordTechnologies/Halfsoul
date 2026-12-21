@@ -40,13 +40,13 @@ export default function AdminLoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-[#262626] px-6">
       <div className="w-full max-w-md rounded-2xl border border-[#734E39]/40 bg-[#F6F3EE] p-8 lg:p-10 space-y-6 shadow-2xl">
         <div className="flex flex-col items-center text-center space-y-3">
-          <div className="relative h-12 w-12 overflow-hidden rounded-full">
+          <div className="relative h-12 w-12 overflow-hidden rounded-full bg-[#D9C2AD]">
             <Image
               src="/brand/half soul circle logo.jpeg"
               alt="HALF SOUL"
               fill
               sizes="48px"
-              className="object-cover"
+              className="object-cover scale-[1.05]"
             />
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-[#262626]">

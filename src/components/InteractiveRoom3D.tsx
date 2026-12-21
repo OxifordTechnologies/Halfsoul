@@ -42,17 +42,44 @@ function Hotspot({ position, label, onSelect }: { position: [number, number, num
   );
 }
 
-function CameraRig({ compact }: { compact: boolean }) {
+function CameraRig({
+  compact,
+  entranceAnimation,
+}: {
+  compact: boolean;
+  entranceAnimation: boolean;
+}) {
   const { camera, pointer } = useThree();
+  const entranceStart = useRef<number | null>(null);
+
+  // Camera interpolation belongs in the render loop, not React state.
+  /* eslint-disable react-hooks/immutability */
   useFrame((state) => {
     const targetX = compact ? 0 : pointer.x * 0.32;
     const targetY = compact ? 1.7 : 1.55 + pointer.y * 0.12;
-    // eslint-disable-next-line react-hooks/immutability
+    let targetZ = compact ? 5.8 : 5.1;
+    if (entranceAnimation) {
+      if (entranceStart.current === null) {
+        entranceStart.current = state.clock.elapsedTime;
+      }
+      const progress = THREE.MathUtils.clamp(
+        (state.clock.elapsedTime - entranceStart.current) / 2.2,
+        0,
+        1
+      );
+      const eased = 1 - Math.pow(1 - progress, 3);
+      targetZ = THREE.MathUtils.lerp(compact ? 9.2 : 8.6, targetZ, eased);
+    }
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX + 4.1, 0.035);
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.035);
     camera.lookAt(0, 0.85, -0.25);
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, compact ? 5.8 : 5.1 + state.pointer.x * 0.08, 0.035);
+    camera.position.z = THREE.MathUtils.lerp(
+      camera.position.z,
+      targetZ + state.pointer.x * 0.08,
+      0.035
+    );
   });
+  /* eslint-enable react-hooks/immutability */
   return null;
 }
 
@@ -60,10 +87,12 @@ function ArchitecturalScene({
   material,
   lighting,
   onSelect,
+  entranceAnimation,
 }: {
   material: RoomMaterial;
   lighting: LightingMode;
   onSelect: (label: string) => void;
+  entranceAnimation: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const materialData = MATERIALS[material];
@@ -216,20 +245,31 @@ function ArchitecturalScene({
       </group>
 
       <ContactShadows position={[0, 0.01, 0]} opacity={0.42} scale={8} blur={2.2} far={3.5} />
-      <CameraRig compact={typeof window !== "undefined" && window.innerWidth < 768} />
+      <CameraRig
+        compact={typeof window !== "undefined" && window.innerWidth < 768}
+        entranceAnimation={entranceAnimation}
+      />
     </>
   );
 }
 
 export default function InteractiveRoom3D({
   className = "h-[420px]",
+  entranceAnimation = false,
+  showControls = true,
 }: {
   className?: string;
+  entranceAnimation?: boolean;
+  showControls?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [material, setMaterial] = useState<RoomMaterial>("travertine");
   const [lighting, setLighting] = useState<LightingMode>("warm");
-  const [activeNote, setActiveNote] = useState("Drag to orbit • Select a material to reshape the room.");
+  const [activeNote, setActiveNote] = useState(
+    showControls
+      ? "Drag to orbit • Select a material to reshape the room."
+      : "Move your cursor to look around."
+  );
   const [quality, setQuality] = useState<[number, number]>([1, 1.35]);
   const [rendering, setRendering] = useState(true);
 
@@ -274,42 +314,54 @@ export default function InteractiveRoom3D({
           dpr={quality}
           frameloop={rendering ? "always" : "never"}
           gl={{ antialias: quality[1] > 1, alpha: false, powerPreference: "high-performance" }}
-          camera={{ position: [4.1, 1.7, 5.1], fov: 40 }}
+          camera={{
+            position: [4.1, 1.7, entranceAnimation ? 8.6 : 5.1],
+            fov: 40,
+          }}
         >
           <color attach="background" args={["#262626"]} />
-          <ArchitecturalScene material={material} lighting={lighting} onSelect={selectHotspot} />
+          <ArchitecturalScene
+            material={material}
+            lighting={lighting}
+            onSelect={selectHotspot}
+            entranceAnimation={entranceAnimation}
+          />
         </Canvas>
       </Suspense>
 
-      <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-10 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="pointer-events-auto flex flex-wrap gap-1 rounded-full border border-white/10 bg-[#262626]/80 p-1 backdrop-blur-md">
-          {(Object.keys(MATERIALS) as RoomMaterial[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => {
-                setMaterial(key);
-                setActiveNote(`${MATERIALS[key].name} · Material palette`);
-              }}
-              className={`rounded-full px-3 py-2 text-[10px] font-semibold tracking-[0.12em] uppercase transition-colors ${
-                material === key ? "bg-[#D9C2AD] text-[#262626]" : "text-[#F6F3EE] hover:text-[#D9C2AD]"
-              }`}
-            >
-              {MATERIALS[key].name}
-            </button>
-          ))}
+      {showControls && (
+        <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-10 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="pointer-events-auto flex flex-wrap gap-1 rounded-full border border-white/10 bg-[#262626]/80 p-1 backdrop-blur-md">
+            {(Object.keys(MATERIALS) as RoomMaterial[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setMaterial(key);
+                  setActiveNote(`${MATERIALS[key].name} · Material palette`);
+                }}
+                className={`rounded-full px-3 py-2 text-[10px] font-semibold tracking-[0.12em] uppercase transition-colors ${
+                  material === key ? "bg-[#D9C2AD] text-[#262626]" : "text-[#F6F3EE] hover:text-[#D9C2AD]"
+                }`}
+              >
+                {MATERIALS[key].name}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setLighting((mode) => (mode === "warm" ? "ambient" : "warm"))}
+            className="pointer-events-auto self-end rounded-full border border-white/15 bg-[#262626]/80 px-4 py-2 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#D9C2AD] backdrop-blur-md"
+          >
+            {lighting} light
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setLighting((mode) => (mode === "warm" ? "ambient" : "warm"))}
-          className="pointer-events-auto self-end rounded-full border border-white/15 bg-[#262626]/80 px-4 py-2 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#D9C2AD] backdrop-blur-md"
-        >
-          {lighting} light
-        </button>
-      </div>
-      <p className="pointer-events-none absolute right-5 top-5 max-w-[240px] text-right text-[10px] leading-relaxed tracking-[0.12em] uppercase text-[#F6F3EE]/70">
-        {activeNote}
-      </p>
+      )}
+      {showControls && (
+        <p className="pointer-events-none absolute right-5 top-5 max-w-[240px] text-right text-[10px] leading-relaxed tracking-[0.12em] uppercase text-[#F6F3EE]/70">
+          {activeNote}
+        </p>
+      )}
     </div>
   );
 }

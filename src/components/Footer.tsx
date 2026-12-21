@@ -10,13 +10,13 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-6">
             <Link href="/" className="inline-flex items-center gap-4">
-              <div className="relative h-14 w-14 overflow-hidden rounded-full border border-[#734E39]/40">
+              <div className="relative h-14 w-14 overflow-hidden rounded-full border border-[#734E39]/40 bg-[#D9C2AD]">
                 <Image
                   src="/brand/half soul circle logo.jpeg"
                   alt="HALF SOUL INTERIORS"
                   fill
                   sizes="56px"
-                  className="object-cover"
+                  className="object-cover scale-[1.05]"
                 />
               </div>
               <div>
