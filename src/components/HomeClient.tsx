@@ -78,7 +78,7 @@ export default function HomeClient({
       const mobile = window.innerWidth < 640;
       const logoWidth = heroLogoWrapperRef.current?.getBoundingClientRect().width ?? 0;
       setLogoScrollDistance(
-        window.innerHeight * (mobile ? -0.22 : 0.03)
+        window.innerHeight * (mobile ? -0.12 : 0.03)
       );
       setLogoHorizontalDistance(
         mobile ? Math.max(0, window.innerWidth - logoWidth - 48) : 0
@@ -360,8 +360,8 @@ export default function HomeClient({
           ease: "none",
           scrollTrigger: {
             trigger: philosophy,
-            start: "bottom 72%",
-            end: "bottom 48%",
+            start: "bottom 112%",
+            end: "bottom 100%",
             scrub: true,
           },
         });
