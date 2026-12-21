@@ -584,8 +584,8 @@ export default function HomeClient({
             </div>
           </div>
           <div data-reveal className="relative z-10 xl:col-span-6 xl:pl-10">
-            <div className="home-about-copy">
-              <div className="mb-6 flex items-center gap-3">
+            <div className="home-about-copy text-right sm:text-left">
+              <div className="mb-6 flex items-center justify-end gap-3 sm:justify-start">
                 <span aria-hidden="true" className="h-px w-8 shrink-0 bg-[#734E39]" />
                 <p className="text-[9px] font-semibold tracking-[0.22em] uppercase text-[#734E39] sm:text-[10px]">
                   About the studio <span className="ml-2 font-medium text-[#262626]/50">Kochi · Bengaluru</span>
