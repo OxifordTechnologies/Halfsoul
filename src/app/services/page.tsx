@@ -15,7 +15,7 @@ export default function ServicesPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="flex-1 pt-28">
+      <main className="flex-1">
         <ServicesExperience services={SAMPLE_SERVICES} />
       </main>
       <Footer />

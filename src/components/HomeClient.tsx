@@ -11,6 +11,7 @@ import {
   useTransform,
 } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Mail,
@@ -37,16 +38,41 @@ interface HomeClientProps {
   testimonials: PublishedTestimonial[];
 }
 
+function centerTestimonialCard(
+  track: HTMLDivElement | null,
+  card: HTMLElement | null,
+  behavior: ScrollBehavior
+) {
+  if (!track || !card) return;
+
+  const trackBounds = track.getBoundingClientRect();
+  const cardBounds = card.getBoundingClientRect();
+  track.scrollTo({
+    left:
+      track.scrollLeft +
+      cardBounds.left -
+      trackBounds.left -
+      (track.clientWidth - card.clientWidth) / 2,
+    behavior,
+  });
+}
+
 export default function HomeClient({
   projects,
   services,
   testimonials,
 }: HomeClientProps) {
   const [activeStudioValue, setActiveStudioValue] = useState(0);
+  const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(
+    Math.min(2, Math.floor(testimonials.length / 2))
+  );
+  const initialTestimonialIndexRef = useRef(activeTestimonialIndex);
   const [logoScrollDistance, setLogoScrollDistance] = useState(0);
   const prefersReducedMotion = useReducedMotion();
   const selectedStudioValue = BRAND_DESIGN_VALUES[activeStudioValue];
   const approachRef = useRef<HTMLDivElement>(null);
+  const reviewsTrackRef = useRef<HTMLDivElement>(null);
+  const testimonialCardRefs = useRef<Array<HTMLElement | null>>([]);
   const heroRef = useRef<HTMLElement>(null);
   const philosophyRef = useRef<HTMLElement>(null);
   const philosophyContentRef = useRef<HTMLElement>(null);
@@ -55,6 +81,7 @@ export default function HomeClient({
   const heroLogoLightRef = useRef<HTMLDivElement>(null);
   const heroLogoBrownRef = useRef<HTMLDivElement>(null);
   const heroLogoWrapperRef = useRef<HTMLDivElement>(null);
+  const heroLogoPositionRef = useRef<HTMLDivElement>(null);
   const heroContentRef = useRef<HTMLDivElement>(null);
   const heroHeadingRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
@@ -146,6 +173,8 @@ export default function HomeClient({
           : startY + (mobileLogoDip - startY) * 0.42;
         const heroLetters = gsap.utils.toArray<HTMLElement>("[data-hero-letter]");
         const heroCopy = gsap.utils.toArray<HTMLElement>("[data-hero-copy]");
+        const settledLogoCenterX = logoBounds.left + logoBounds.width / 2;
+        const settledLogoCenterY = logoBounds.top + logoBounds.height / 2;
 
         gsap.set(heroImage, { clipPath: "circle(0% at 50% 50%)" });
         gsap.set(heroLogo, {
@@ -168,16 +197,16 @@ export default function HomeClient({
 
         heroLetters.forEach((letter, index) => {
           const bounds = letter.getBoundingClientRect();
+          const letterCenterX = bounds.left + bounds.width / 2;
+          const letterCenterY = bounds.top + bounds.height / 2;
           gsap.set(letter, {
             x: desktopReveal
-              ? logoCenterX - (bounds.left + bounds.width / 2)
-              : index % 2 === 0
-                ? -10
-                : 10,
+              ? logoCenterX - letterCenterX
+              : settledLogoCenterX - letterCenterX,
             y: desktopReveal
-              ? logoCenterY - (bounds.top + bounds.height / 2)
-              : 10,
-            scale: desktopReveal ? 0.38 : 1,
+              ? logoCenterY - letterCenterY
+              : settledLogoCenterY - letterCenterY,
+            scale: desktopReveal ? 0.38 : 0.72,
             rotation: desktopReveal ? (index % 2 === 0 ? -3 : 3) : 0,
             autoAlpha: 0,
             transformOrigin: "50% 50%",
@@ -256,16 +285,29 @@ export default function HomeClient({
           intro.to(
             heroLetters,
             {
-              autoAlpha: 1,
-              x: 0,
-              y: 0,
-              scale: 1,
-              rotation: 0,
-              duration: 0.36,
-              stagger: 0.025,
-              ease: "steps(4)",
+              keyframes: [
+                {
+                  autoAlpha: 1,
+                  y: 8,
+                  scale: 1.08,
+                  duration: 0.26,
+                  ease: "power2.in",
+                },
+                {
+                  y: 0,
+                  scale: 1,
+                  duration: 0.12,
+                  ease: "back.out(2)",
+                },
+                {
+                  x: 0,
+                  duration: 0.3,
+                  ease: "power3.out",
+                },
+              ],
+              stagger: { each: 0.065, from: "end" },
             },
-            headingRevealStart
+            ">"
           );
         }
         intro.to(
@@ -277,7 +319,7 @@ export default function HomeClient({
             stagger: 0.12,
             ease: "power2.out",
           },
-          desktopReveal ? 1.82 : 2.32
+          desktopReveal ? 1.82 : 3.45
         );
       }
 
@@ -321,11 +363,19 @@ export default function HomeClient({
 
   useEffect(() => {
     const logo = heroLogoWrapperRef.current;
+    const logoPosition = heroLogoPositionRef.current;
     const about = philosophyRef.current;
     const philosophy = philosophyContentRef.current;
     const lightLogo = heroLogoLightRef.current;
     const brownLogo = heroLogoBrownRef.current;
-    if (!logo || !about || !philosophy || !lightLogo || !brownLogo) return;
+    if (
+      !logo ||
+      !logoPosition ||
+      !about ||
+      !philosophy ||
+      !lightLogo ||
+      !brownLogo
+    ) return;
 
     gsap.registerPlugin(ScrollTrigger);
     const context = gsap.context(() => {
@@ -343,6 +393,21 @@ export default function HomeClient({
         .to(lightLogo, { autoAlpha: 0, ease: "none" }, 0)
         .to(brownLogo, { autoAlpha: 1, ease: "none" }, 0);
 
+      if (window.matchMedia("(max-width: 639px)").matches) {
+        gsap.to(logoPosition, {
+          x: () =>
+            window.innerWidth - 24 - logo.getBoundingClientRect().right,
+          ease: "none",
+          scrollTrigger: {
+            trigger: about,
+            start: "top 75%",
+            end: "top 55%",
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
       gsap.to(logo, {
         autoAlpha: 0,
         ease: "none",
@@ -357,6 +422,53 @@ export default function HomeClient({
 
     return () => context.revert();
   }, []);
+
+  useEffect(() => {
+    if (testimonials.length === 0) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      centerTestimonialCard(
+        reviewsTrackRef.current,
+        testimonialCardRefs.current[
+          Math.min(initialTestimonialIndexRef.current, testimonials.length - 1)
+        ],
+        "auto"
+      );
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [testimonials.length]);
+
+  function selectTestimonial(index: number) {
+    const nextIndex = Math.max(0, Math.min(index, testimonials.length - 1));
+    setActiveTestimonialIndex(nextIndex);
+    centerTestimonialCard(
+      reviewsTrackRef.current,
+      testimonialCardRefs.current[nextIndex],
+      prefersReducedMotion ? "auto" : "smooth"
+    );
+  }
+
+  function updateActiveTestimonial(event: React.UIEvent<HTMLDivElement>) {
+    const track = event.currentTarget;
+    const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2;
+    let nearestIndex = 0;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+
+    testimonialCardRefs.current.forEach((card, index) => {
+      if (!card) return;
+      const bounds = card.getBoundingClientRect();
+      const distance = Math.abs(bounds.left + bounds.width / 2 - trackCenter);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+
+    setActiveTestimonialIndex((current) =>
+      current === nearestIndex ? current : nearestIndex
+    );
+  }
 
   return (
     <>
@@ -771,20 +883,39 @@ export default function HomeClient({
       </section>
 
       {/* Client reviews */}
-      <section id="reviews" className="scroll-mt-24 bg-[#F6F3EE] py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <section
+        id="reviews"
+        className="relative isolate scroll-mt-24 overflow-hidden bg-[#F6F3EE] py-20 lg:py-28"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-48 -top-56 hidden h-[680px] w-[680px] rounded-full border-[90px] border-[#E8D2C2]/45 lg:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[17%] top-10 hidden h-[360px] w-[250px] rounded-t-full border border-white/80 bg-gradient-to-b from-white/65 to-[#D9C2AD]/10 lg:block"
+        />
+        <div className="relative mx-auto max-w-[1440px] px-6 lg:px-12">
+          <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:mb-14">
             <div className="max-w-3xl">
-              <p className="mb-5 text-xs font-medium tracking-[0.28em] uppercase text-[#734E39]">
-                Client voices · HALF SOUL
+              <p className="mb-5 flex items-center gap-3 text-[10px] font-semibold tracking-[0.28em] uppercase text-[#734E39]">
+                <span className="h-px w-9 bg-[#BF9B7A]" />
+                Client voices — HALF SOUL
               </p>
-              <h2 className="text-4xl font-semibold leading-[0.95] tracking-tight text-[#262626] sm:text-6xl">
-                Stories worth <span className="font-light italic text-[#734E39]">sharing.</span>
+              <h2 className="text-[clamp(2.8rem,5.8vw,5.5rem)] font-medium leading-[0.92] tracking-[-0.06em] text-[#543A2B]">
+                Stories worth{" "}
+                <span className="font-serif font-light italic text-[#A87957]">
+                  sharing.
+                </span>
               </h2>
+              <p className="mt-5 max-w-2xl text-sm leading-7 text-[#262626]/75 sm:text-base">
+                Real experiences from the people who trusted us with their
+                spaces.
+              </p>
             </div>
             <Link
               href="/reviews#share-review"
-              className="group inline-flex w-fit items-center gap-2 rounded-full border border-[#734E39]/40 px-5 py-3 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#734E39] transition-colors hover:bg-[#734E39] hover:text-[#F6F3EE]"
+              className="group inline-flex w-fit items-center gap-3 rounded-full bg-[#734E39] px-6 py-3.5 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#F6F3EE] shadow-[0_12px_30px_rgba(115,78,57,0.2)] transition-[background-color,transform,box-shadow] hover:-translate-y-0.5 hover:bg-[#262626] hover:shadow-[0_16px_34px_rgba(38,38,38,0.2)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#734E39]"
             >
               Share your story
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -792,31 +923,178 @@ export default function HomeClient({
           </div>
 
           {testimonials.length > 0 ? (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {testimonials.map((review, index) => (
-                <article
-                  key={review.id}
-                  className="flex min-h-72 flex-col border border-[#734E39]/15 bg-white/70 p-6 sm:p-8"
+            <>
+              <div
+                ref={reviewsTrackRef}
+                role="region"
+                aria-label="Client stories"
+                aria-roledescription="carousel"
+                tabIndex={0}
+                onScroll={updateActiveTestimonial}
+                className="flex snap-x snap-mandatory items-center gap-3 overflow-x-auto overflow-y-hidden py-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                style={{
+                  paddingInline: "max(1.5rem, calc(50% - 150px))",
+                }}
+              >
+                {testimonials.map((review, index) => {
+                  const isActive = index === activeTestimonialIndex;
+                  const visual =
+                    projects[index]?.coverImage ??
+                    "/services/warm-modern-kitchen-half-soul-palette.png";
+
+                  return (
+                    <motion.article
+                      key={review.id}
+                      ref={(card) => {
+                        testimonialCardRefs.current[index] = card;
+                      }}
+                      role="group"
+                      aria-roledescription="slide"
+                      aria-label={`Client story ${index + 1} of ${testimonials.length}`}
+                      aria-current={isActive ? "true" : undefined}
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : { opacity: 0, y: 24 }
+                      }
+                      whileInView={
+                        prefersReducedMotion
+                          ? undefined
+                          : {
+                              opacity: 1,
+                              y: isActive ? -8 : 0,
+                              scale: isActive ? 1 : 0.96,
+                            }
+                      }
+                      viewport={{ once: true, amount: 0.12 }}
+                      transition={{
+                        duration: prefersReducedMotion ? 0 : 0.55,
+                        delay: prefersReducedMotion ? 0 : index * 0.07,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      whileHover={
+                        prefersReducedMotion ? undefined : { y: -12 }
+                      }
+                      className={`group relative flex min-h-[430px] w-[min(78vw,300px)] shrink-0 snap-center flex-col overflow-hidden rounded-[26px] border px-5 pb-5 pt-6 transition-[background-color,border-color,box-shadow] duration-500 sm:px-6 lg:w-[clamp(210px,17vw,250px)] ${
+                        isActive
+                          ? "border-white/55 bg-[#BF9B7A] text-white shadow-[0_28px_70px_rgba(115,78,57,0.28)]"
+                          : "border-white/85 bg-gradient-to-br from-[#F0DCCB] to-[#E8D2C0] text-[#3B2A20] shadow-[0_18px_45px_rgba(84,58,43,0.1)]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 pr-7">
+                        <div
+                          aria-hidden="true"
+                          className={`grid h-12 w-12 shrink-0 place-items-center rounded-full border-4 text-xs font-semibold tracking-[0.08em] ${
+                            isActive
+                              ? "border-white/35 bg-white/15 text-white"
+                              : "border-white/80 bg-[#734E39] text-white"
+                          }`}
+                        >
+                          {review.author
+                            .trim()
+                            .split(/\s+/)
+                            .slice(0, 2)
+                            .map((part) => part[0] ?? "")
+                            .join("")
+                            .toUpperCase() || "HS"}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold">
+                            {review.author}
+                          </p>
+                          <p
+                            className={`mt-0.5 truncate text-xs ${
+                              isActive
+                                ? "text-white/75"
+                                : "text-[#734E39]/80"
+                            }`}
+                          >
+                            {review.projectName ||
+                              review.role ||
+                              "HALF SOUL client"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <Quote
+                        aria-hidden="true"
+                        className={`absolute right-5 top-6 h-8 w-8 ${
+                          isActive
+                            ? "text-white/70"
+                            : "text-[#A87957]/80"
+                        }`}
+                      />
+
+                      <blockquote className="mt-6 line-clamp-6 flex-1 text-[13px] leading-[1.65] tracking-[-0.01em] sm:text-sm">
+                        “{review.quote}”
+                      </blockquote>
+
+                      <div className="relative mt-6 h-28 shrink-0 overflow-hidden rounded-2xl border border-white/45">
+                        <Image
+                          src={visual}
+                          alt=""
+                          fill
+                          sizes="(max-width: 639px) 82vw, (max-width: 1279px) 45vw, 18vw"
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#262626]/55 via-transparent to-transparent" />
+                        <span className="absolute bottom-3 left-3 rounded-full border border-white/35 bg-[#262626]/35 px-3 py-1 text-[8px] font-semibold tracking-[0.16em] uppercase text-white backdrop-blur-sm">
+                          HALF SOUL spaces
+                        </span>
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </div>
+
+              <div className="mt-8 flex items-center justify-center gap-5">
+                <button
+                  type="button"
+                  onClick={() => selectTestimonial(activeTestimonialIndex - 1)}
+                  disabled={activeTestimonialIndex === 0}
+                  aria-label="Previous client story"
+                  className="grid h-11 w-11 place-items-center rounded-full border border-[#734E39]/55 text-[#734E39] transition-colors hover:bg-[#734E39] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#734E39] disabled:cursor-not-allowed disabled:opacity-35"
                 >
-                  <div className="flex items-center justify-between">
-                    <p className="text-[9px] font-semibold tracking-[0.18em] uppercase text-[#734E39]">
-                      Client story · {String(index + 1).padStart(2, "0")}
-                    </p>
-                    <Quote aria-hidden="true" className="h-6 w-6 text-[#BF9B7A]" />
-                  </div>
-                  <blockquote className="mt-8 text-lg leading-relaxed tracking-tight text-[#262626] sm:text-xl">
-                    “{review.quote}”
-                  </blockquote>
-                  <p className="mt-auto border-t border-[#734E39]/15 pt-6 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#734E39]">
-                    {review.author}
-                    {review.projectName ? ` · ${review.projectName}` : ""}
-                    {!review.projectName && review.role ? ` · ${review.role}` : ""}
-                  </p>
-                </article>
-              ))}
-            </div>
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <div
+                  role="group"
+                  aria-label="Choose a client story"
+                  className="flex items-center gap-2"
+                >
+                  {testimonials.map((review, index) => {
+                    const isActive = index === activeTestimonialIndex;
+                    return (
+                      <button
+                        key={review.id}
+                        type="button"
+                        onClick={() => selectTestimonial(index)}
+                        aria-label={`Show story ${index + 1}`}
+                        aria-current={isActive ? "true" : undefined}
+                        className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#734E39] ${
+                          isActive
+                            ? "w-8 bg-[#734E39]"
+                            : "w-2.5 bg-[#BF9B7A]/55 hover:bg-[#734E39]/70"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectTestimonial(activeTestimonialIndex + 1)}
+                  disabled={
+                    activeTestimonialIndex >= testimonials.length - 1
+                  }
+                  aria-label="Next client story"
+                  className="grid h-11 w-11 place-items-center rounded-full border border-[#734E39]/55 text-[#734E39] transition-colors hover:bg-[#734E39] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#734E39] disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </>
           ) : (
-            <div className="border border-[#734E39]/15 bg-white/70 px-6 py-10 text-center">
+            <div className="rounded-3xl border border-[#734E39]/15 bg-white/70 px-6 py-10 text-center">
               <p className="text-lg font-medium text-[#262626]">
                 Be the first to share your experience.
               </p>
@@ -829,7 +1107,6 @@ export default function HomeClient({
               </Link>
             </div>
           )}
-
         </div>
       </section>
 
@@ -892,9 +1169,9 @@ export default function HomeClient({
         ref={heroLogoWrapperRef}
         style={{ y: heroLogoY }}
         aria-hidden="true"
-        className="home-hero-logo pointer-events-none fixed left-auto right-[clamp(24px,6vw,96px)] top-[35%] z-30 hidden w-[clamp(5rem,min(40vw,30svh),10rem)] -translate-y-1/2 lg:top-1/2 lg:block lg:w-[clamp(5rem,min(21vw,28svh),18rem)]"
+        className="home-hero-logo pointer-events-none fixed left-auto right-[clamp(24px,6vw,96px)] top-[35%] z-30 block w-[clamp(5rem,min(40vw,30svh),10rem)] -translate-y-1/2 lg:top-1/2 lg:w-[clamp(5rem,min(21vw,28svh),18rem)]"
       >
-        <div className="relative aspect-square w-full">
+        <div ref={heroLogoPositionRef} className="relative aspect-square w-full">
           <div
             ref={heroLogoRef}
             className="absolute inset-0 overflow-hidden rounded-full border-2 border-white/90 bg-[#D9C2AD] shadow-[0_10px_28px_rgba(115,78,57,0.22)]"

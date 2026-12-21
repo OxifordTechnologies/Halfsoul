@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import CompanyChatbot from "@/components/CompanyChatbot";
+import BackButton from "@/components/BackButton";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -36,6 +37,7 @@ export default function RootLayout({
     <html lang="en" data-scroll-behavior="smooth" className={`${poppins.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[#F6F3EE] text-[#262626] font-sans">
         {children}
+        <BackButton />
         <CompanyChatbot />
       </body>
     </html>

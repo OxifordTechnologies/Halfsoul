@@ -9,6 +9,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from "framer-motion";
 import type { ServiceItem } from "@/lib/sample-data";
@@ -32,22 +33,30 @@ export default function ServicesExperience({
     target: journeyRef,
     offset: ["start start", "end end"],
   });
-  const colorTransitionEnd = 0.8;
-  const zoomComplete = 0.92;
-  const cardsComplete = 0.99;
+  const introFadeStart = 0.18;
+  const introFadeEnd = 0.42;
+  const colorTransitionStart = 0.42;
+  const colorTransitionEnd = 0.62;
+  const zoomComplete = 0.96;
+  const cardsComplete = 0.995;
   const roomScale = useTransform(
     scrollYProgress,
-    [0, colorTransitionEnd, zoomComplete, 1],
-    [1, 1, 1.25, 1.25]
+    [0, introFadeStart, 0.3, 0.48, 0.72, zoomComplete, 1],
+    [1, 1, 1.08, 1.28, 1.48, 1.65, 1.65]
   );
+  const smoothRoomScale = useSpring(roomScale, {
+    stiffness: 90,
+    damping: 28,
+    mass: 0.45,
+  });
   const introOpacity = useTransform(
     scrollYProgress,
-    [0, 0.18, 0.45, 0.62],
+    [0, introFadeStart, introFadeEnd, 0.6],
     [1, 1, 0, 0]
   );
   const sceneShadeOpacity = useTransform(
     scrollYProgress,
-    [0, 0.5, colorTransitionEnd, 1],
+    [0, colorTransitionStart, colorTransitionEnd, 1],
     [0.62, 0.62, 0.24, 0.24]
   );
   const cardsOpacity = useTransform(
@@ -65,7 +74,7 @@ export default function ServicesExperience({
 
   useMotionValueEvent(scrollYProgress, "change", (progress) => {
     if (reducedMotion) return;
-    const ready = progress >= zoomComplete + 0.02;
+    const ready = progress >= zoomComplete;
     setCardsReady((current) => (current === ready ? current : ready));
   });
 
@@ -97,8 +106,8 @@ export default function ServicesExperience({
       >
         <div
           className={`${
-            reducedMotion ? "relative" : "sticky top-28"
-          } h-[calc(100svh-7rem)] overflow-hidden bg-[#262626]`}
+            reducedMotion ? "relative" : "sticky top-0"
+          } h-[100svh] overflow-hidden bg-[#262626]`}
         >
           <motion.div
             className="absolute inset-0"
@@ -106,7 +115,7 @@ export default function ServicesExperience({
               reducedMotion
                 ? undefined
                 : {
-                    scale: roomScale,
+                    scale: smoothRoomScale,
                     transformOrigin: "50% 50%",
                   }
             }
@@ -134,29 +143,35 @@ export default function ServicesExperience({
           {!reducedMotion && (
             <motion.div
               style={{ opacity: introOpacity }}
-            className="pointer-events-none absolute inset-0 z-20 flex items-start pt-8"
-          >
+              className="pointer-events-none absolute inset-0 z-20 flex items-start pt-[clamp(7.5rem,16svh,10rem)]"
+            >
               <div className="mx-auto w-full max-w-7xl px-6 lg:px-10">
-                <div className="max-w-2xl">
-                  <p className="mb-4 flex items-center gap-3 text-[10px] font-semibold tracking-[0.3em] uppercase text-[#D9C2AD] sm:text-xs">
-                    <span className="h-px w-9 bg-[#BF9B7A]" />
-                    Step inside HALF SOUL
+                <div className="max-w-4xl">
+                  <p className="mb-5 flex items-center gap-3 text-[9px] font-semibold tracking-[0.28em] uppercase text-[#E8D0BA] sm:mb-6 sm:text-[10px] sm:tracking-[0.34em]">
+                    <span className="h-px w-10 bg-[#BF9B7A]" />
+                    Step inside <span className="text-[#F6F3EE]/65">HALF SOUL</span>
                   </p>
-                  <HeroHeading className="text-4xl font-medium leading-[1.05] tracking-tight text-[#F6F3EE] sm:text-5xl lg:text-6xl">
-                    A home, made
+                  <HeroHeading className="text-[clamp(3rem,7.4vw,6.5rem)] font-medium leading-[0.9] tracking-[-0.07em] text-[#F6F3EE]">
+                    A home,{" "}
+                    <span className="font-serif font-light italic text-[#D9C2AD]">
+                      made
+                    </span>
                     <br />
-                    <span className="block font-light italic text-[#D9C2AD]">
-                      to feel like you.
+                    <span className="font-serif font-light italic text-[#D9C2AD]">
+                      to feel like{" "}
+                      <span className="font-sans font-medium not-italic text-[#F6F3EE]">
+                        you.
+                      </span>
                     </span>
                   </HeroHeading>
-                  <p className="mt-5 max-w-lg text-sm leading-6 text-[#F6F3EE]/75 sm:text-base sm:leading-7">
+                  <p className="mt-5 max-w-xl text-sm leading-6 text-[#F6F3EE]/80 sm:mt-6 sm:text-base sm:leading-7">
                     Explore the design services that bring your space to life.
                   </p>
-                  <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-5">
+                  <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-5 sm:mt-8">
                     <button
                       type="button"
                       onClick={enterRoom}
-                      className="group inline-flex items-center gap-3 rounded-full bg-[#D9C2AD] px-6 py-3.5 text-[10px] font-semibold tracking-[0.15em] uppercase text-[#262626] transition-colors hover:bg-[#F6F3EE] sm:text-xs"
+                      className="group inline-flex items-center gap-3 rounded-full bg-[#D9C2AD] px-6 py-3.5 text-[10px] font-semibold tracking-[0.15em] uppercase text-[#262626] shadow-[0_8px_28px_rgba(0,0,0,0.18)] transition-[background-color,transform,box-shadow] hover:-translate-y-0.5 hover:bg-[#F6F3EE] hover:shadow-[0_12px_34px_rgba(0,0,0,0.28)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D9C2AD] sm:text-xs"
                     >
                       Step inside
                       <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-1" />
@@ -207,18 +222,19 @@ export default function ServicesExperience({
           }`}
         >
           {cardsReady && (
-            <div className="max-h-full w-full max-w-7xl overflow-y-auto rounded-3xl border border-[#D9C2AD]/35 bg-[#262626]/70 p-4 shadow-[0_24px_100px_rgba(0,0,0,0.4)] backdrop-blur-lg sm:p-6">
-              <div className="mb-4 flex items-end justify-between gap-4 sm:mb-5">
+            <div className="max-h-full w-full max-w-[1600px] overflow-y-auto rounded-3xl border border-[#D9C2AD]/40 bg-[#262626]/65 p-5 shadow-[0_24px_100px_rgba(0,0,0,0.4)] backdrop-blur-md sm:p-7 lg:p-8">
+              <div className="mb-5 flex items-end justify-between gap-4 sm:mb-7">
                 {reducedMotion ? (
                   <div className="max-w-2xl">
                     <p className="mb-2 text-[9px] font-semibold tracking-[0.24em] uppercase text-[#D9C2AD] sm:text-[10px]">
                       Step inside HALF SOUL
                     </p>
                     <HeroHeading className="text-2xl font-medium leading-tight tracking-tight text-[#F6F3EE] sm:text-4xl">
-                      A home, made{" "}
-                      <span className="font-light italic text-[#D9C2AD]">
-                        to feel like you.
-                      </span>
+                      A home,{" "}
+                      <span className="font-serif font-light italic text-[#D9C2AD]">
+                        made to feel like
+                      </span>{" "}
+                      <span className="font-medium text-[#F6F3EE]">you.</span>
                     </HeroHeading>
                   </div>
                 ) : (
@@ -236,7 +252,7 @@ export default function ServicesExperience({
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
                 {services.map((service, index) => (
                   <motion.div
                     key={service.id}
@@ -256,27 +272,27 @@ export default function ServicesExperience({
                   >
                     <Link
                       href={`/services/${service.slug}`}
-                      className="group relative isolate flex h-full min-h-32 flex-col justify-end overflow-hidden rounded-2xl border border-white/25 bg-[#262626]/65 p-4 shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-[border-color,box-shadow] duration-300 hover:border-[#D9C2AD]/80 hover:shadow-[0_18px_42px_rgba(0,0,0,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9C2AD] sm:min-h-40 sm:p-5"
+                      className="group relative isolate flex h-full min-h-36 flex-col justify-end overflow-hidden rounded-2xl border border-white/35 bg-[#262626]/45 p-4 shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-[border-color,box-shadow] duration-300 hover:border-[#D9C2AD]/85 hover:shadow-[0_18px_42px_rgba(0,0,0,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9C2AD] sm:min-h-48 sm:p-5 lg:min-h-52 lg:p-6"
                     >
                       <Image
                         src={service.image}
                         alt=""
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover opacity-65 transition-[opacity,transform] duration-700 group-hover:scale-105 group-hover:opacity-85"
+                        className="object-cover opacity-90 transition-[opacity,transform] duration-700 group-hover:scale-105 group-hover:opacity-100"
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#171411]/95 via-[#171411]/55 to-[#171411]/10"
+                        className="absolute inset-0 bg-gradient-to-t from-[#171411]/80 via-[#171411]/25 to-[#171411]/5"
                       />
-                      <span className="relative mb-2 w-fit rounded-full border border-[#D9C2AD]/45 bg-[#262626]/45 px-2.5 py-1 text-[8px] font-semibold tracking-[0.18em] text-[#E8D0BA] backdrop-blur-sm sm:text-[9px]">
+                      <span className="relative mb-2 w-fit rounded-full border border-[#D9C2AD]/55 bg-[#262626]/35 px-2.5 py-1 text-[8px] font-semibold tracking-[0.18em] text-[#F0D8C2] backdrop-blur-sm sm:text-[9px]">
                         {String(index + 1).padStart(2, "0")} /{" "}
                         {String(services.length).padStart(2, "0")}
                       </span>
-                      <h3 className="relative pr-8 text-xs font-semibold leading-snug text-white sm:text-base lg:text-lg">
+                      <h3 className="relative pr-8 text-sm font-semibold leading-snug text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)] sm:text-base lg:text-lg">
                         {service.title}
                       </h3>
-                      <p className="relative mt-1.5 line-clamp-2 text-[10px] leading-relaxed text-white/85 sm:text-xs sm:leading-5">
+                      <p className="relative mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-white/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)] sm:text-xs sm:leading-5 lg:text-sm">
                         {service.shortDescription}
                       </p>
                       <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full border border-white/35 bg-[#262626]/45 text-white/85 backdrop-blur-sm transition-colors group-hover:border-[#D9C2AD] group-hover:bg-[#D9C2AD] group-hover:text-[#262626] sm:right-4 sm:top-4 sm:h-9 sm:w-9">
