@@ -17,6 +17,20 @@ export default function PrivacyPage() {
             details, project brief, and optional reference images—is used solely
             to evaluate and respond to your design enquiry.
           </p>
+          <p className="text-sm leading-relaxed text-[#262626]/80">
+            Reviews submitted through this website include your display name,
+            review text, and any optional project or location details. When you
+            submit a review, you agree that this information will be stored and
+            published publicly immediately. To request a correction or removal,
+            contact us at{" "}
+            <a
+              href="mailto:studio@halfsoul.com"
+              className="font-medium text-[#734E39] underline underline-offset-4"
+            >
+              studio@halfsoul.com
+            </a>
+            .
+          </p>
         </div>
       </main>
       <Footer />

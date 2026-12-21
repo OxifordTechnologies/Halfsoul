@@ -1,28 +1,117 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 import { BRAND_DESIGN_VALUES } from "@/lib/brand";
 
 export default function DesignValueCards() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [columnCount, setColumnCount] = useState(1);
+  const [layoutReady, setLayoutReady] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const idPrefix = useId();
+  const gridRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
+  useEffect(() => {
+    const updateLayout = () => {
+      setColumnCount(
+        window.innerWidth >= 1024 ? 4 : window.innerWidth >= 768 ? 2 : 1
+      );
+      setLayoutReady(true);
+    };
+
+    updateLayout();
+    window.addEventListener("resize", updateLayout);
+
+    const grid = gridRef.current;
+    if (!grid) return () => window.removeEventListener("resize", updateLayout);
+
+    const revealCards = () => {
+      const bounds = grid.getBoundingClientRect();
+      if (bounds.top < window.innerHeight * 0.85 && bounds.bottom > 0) {
+        setIsInView(true);
+        observer.disconnect();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) revealCards();
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(grid);
+    window.addEventListener("scroll", revealCards, { passive: true });
+    window.addEventListener("resize", revealCards);
+    revealCards();
+
+    return () => {
+      window.removeEventListener("resize", updateLayout);
+      window.removeEventListener("scroll", revealCards);
+      window.removeEventListener("resize", revealCards);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+    <div
+      ref={gridRef}
+      className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4"
+      style={{ perspective: "1400px" }}
+    >
       {BRAND_DESIGN_VALUES.map((value, index) => {
         const expanded = expandedIndex === index;
         const panelId = `${idPrefix}-design-value-${index}`;
+        const column = index % columnCount;
+        const row = Math.floor(index / columnCount);
+        const sourceIndex = BRAND_DESIGN_VALUES.length - 1;
+        const sourceColumn = sourceIndex % columnCount;
+        const sourceRow = Math.floor(sourceIndex / columnCount);
+        const deckX = `${(sourceColumn - column) * 100}%`;
+        const deckY = `${(sourceRow - row) * 100}%`;
+        const deckRotation =
+          (sourceColumn - column) * 10 + (sourceRow - row) * -4;
+        const animateTo =
+          prefersReducedMotion || isInView
+            ? {
+                opacity: 1,
+                x: 0,
+                y: 0,
+                rotate: 0,
+                rotateY: 0,
+                scale: 1,
+                filter: "blur(0px)",
+              }
+            : {
+                opacity: 0,
+                x: layoutReady ? deckX : 0,
+                y: layoutReady ? deckY : 0,
+                rotate: deckRotation,
+                rotateY: column - (columnCount - 1) / 2,
+                scale: 0.82,
+                filter: "blur(5px)",
+              };
 
         return (
           <motion.article
             key={value.title}
             layout
+            initial={false}
+            animate={animateTo}
             whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.22 }}
+            transition={{
+              duration: prefersReducedMotion ? 0 : 0.46,
+              delay: prefersReducedMotion
+                ? 0
+                : (BRAND_DESIGN_VALUES.length - 1 - index) * 0.075,
+              ease: [0.16, 1, 0.3, 1],
+            }}
             className={`rounded-2xl border p-7 transition-colors ${
               expanded
                 ? "border-[#734E39]/55 bg-white shadow-[0_16px_40px_rgba(38,38,38,0.1)]"

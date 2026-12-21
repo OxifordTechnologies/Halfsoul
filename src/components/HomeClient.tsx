@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -28,26 +28,28 @@ import {
   ProjectItem,
   ServiceItem,
   APPROACH_STEPS,
-  SAMPLE_REVIEWS,
 } from "@/lib/sample-data";
+import type { PublishedTestimonial } from "@/lib/testimonials";
 
 interface HomeClientProps {
   projects: ProjectItem[];
   services: ServiceItem[];
+  testimonials: PublishedTestimonial[];
 }
 
 export default function HomeClient({
   projects,
   services,
+  testimonials,
 }: HomeClientProps) {
   const [activeStudioValue, setActiveStudioValue] = useState(0);
   const [logoScrollDistance, setLogoScrollDistance] = useState(0);
-  const [logoHorizontalDistance, setLogoHorizontalDistance] = useState(0);
   const prefersReducedMotion = useReducedMotion();
   const selectedStudioValue = BRAND_DESIGN_VALUES[activeStudioValue];
   const approachRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const philosophyRef = useRef<HTMLElement>(null);
+  const philosophyContentRef = useRef<HTMLElement>(null);
   const heroImageRef = useRef<HTMLDivElement>(null);
   const heroLogoRef = useRef<HTMLDivElement>(null);
   const heroLogoLightRef = useRef<HTMLDivElement>(null);
@@ -60,28 +62,35 @@ export default function HomeClient({
     target: heroRef,
     offset: ["start start", "end -25%"],
   });
-  const { scrollYProgress: aboutLogoScrollProgress } = useScroll({
-    target: philosophyRef,
-    offset: ["start 75%", "start 50%"],
-  });
   const heroImageY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
   const heroTextY = useTransform(scrollYProgress, [0, 1], ["0%", "65%"]);
   const heroLogoY = useTransform(heroLogoScrollProgress, [0, 1], [0, logoScrollDistance]);
-  const heroLogoX = useTransform(
-    aboutLogoScrollProgress,
-    [0, 1],
-    [0, logoHorizontalDistance]
-  );
+
+  useLayoutEffect(() => {
+    const previousScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+
+    const navigation = performance.getEntriesByType(
+      "navigation"
+    )[0] as PerformanceNavigationTiming | undefined;
+    if (navigation?.type === "reload") {
+      const html = document.documentElement;
+      const previousScrollBehavior = html.style.scrollBehavior;
+      html.style.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      html.style.scrollBehavior = previousScrollBehavior;
+    }
+
+    return () => {
+      window.history.scrollRestoration = previousScrollRestoration;
+    };
+  }, []);
 
   useEffect(() => {
     const updateLogoScrollDistance = () => {
       const mobile = window.innerWidth < 640;
-      const logoWidth = heroLogoWrapperRef.current?.getBoundingClientRect().width ?? 0;
       setLogoScrollDistance(
         window.innerHeight * (mobile ? -0.12 : 0.03)
-      );
-      setLogoHorizontalDistance(
-        mobile ? Math.max(0, window.innerWidth - logoWidth - 48) : 0
       );
     };
 
@@ -312,21 +321,20 @@ export default function HomeClient({
 
   useEffect(() => {
     const logo = heroLogoWrapperRef.current;
-    const logoMark = heroLogoRef.current;
-    const philosophy = philosophyRef.current;
+    const about = philosophyRef.current;
+    const philosophy = philosophyContentRef.current;
     const lightLogo = heroLogoLightRef.current;
     const brownLogo = heroLogoBrownRef.current;
-    if (!logo || !logoMark || !philosophy || !lightLogo || !brownLogo) return;
+    if (!logo || !about || !philosophy || !lightLogo || !brownLogo) return;
 
     gsap.registerPlugin(ScrollTrigger);
-    const media = gsap.matchMedia();
     const context = gsap.context(() => {
       gsap.set(lightLogo, { autoAlpha: 1 });
       gsap.set(brownLogo, { autoAlpha: 0 });
       gsap
         .timeline({
           scrollTrigger: {
-            trigger: philosophy,
+            trigger: about,
             start: "top 75%",
             end: "top top",
             scrub: true,
@@ -335,60 +343,19 @@ export default function HomeClient({
         .to(lightLogo, { autoAlpha: 0, ease: "none" }, 0)
         .to(brownLogo, { autoAlpha: 1, ease: "none" }, 0);
 
-      media.add("(min-width: 1280px)", () => {
-        gsap.fromTo(
-          logo,
-          { autoAlpha: 1 },
-          {
-            autoAlpha: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: philosophy,
-              start: "top -14%",
-              end: "top -39%",
-              scrub: true,
-            },
-          }
-        );
-      });
-
-      media.add("(max-width: 639px)", () => {
-        gsap.set(logo, { autoAlpha: 1 });
-        gsap.set(logoMark, { clipPath: "inset(0% 0% 0% 0%)" });
-        gsap.to(logo, {
-          autoAlpha: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: philosophy,
-            start: "bottom 112%",
-            end: "bottom 100%",
-            scrub: true,
-          },
-        });
-      });
-
-      media.add("(min-width: 640px) and (max-width: 1279px)", () => {
-        gsap.fromTo(
-          logo,
-          { autoAlpha: 1 },
-          {
-            autoAlpha: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: philosophy,
-              start: "top top",
-              end: () => `+=${Math.round(window.innerHeight * 0.25)}`,
-              scrub: true,
-            },
-          }
-        );
+      gsap.to(logo, {
+        autoAlpha: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: philosophy,
+          start: "top 92%",
+          end: "top 78%",
+          scrub: true,
+        },
       });
     }, logo);
 
-    return () => {
-      media.revert();
-      context.revert();
-    };
+    return () => context.revert();
   }, []);
 
   return (
@@ -619,7 +586,10 @@ export default function HomeClient({
         </div>
       </section>
 
-      <section className="border-y border-[#D9C2AD]/50 bg-[#D9C2AD]/25 py-20 lg:py-28">
+      <section
+        ref={philosophyContentRef}
+        className="border-y border-[#D9C2AD]/50 bg-[#D9C2AD]/25 py-20 lg:py-28"
+      >
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-12 lg:px-10">
           <div className="order-2 lg:col-span-6 lg:order-1">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#D9D9D9]">
@@ -803,63 +773,63 @@ export default function HomeClient({
       {/* Client reviews */}
       <section id="reviews" className="scroll-mt-24 bg-[#F6F3EE] py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="mb-10 max-w-3xl">
-            <p className="mb-5 text-xs font-medium tracking-[0.28em] uppercase text-[#734E39]">
-              Client voices · HALF SOUL
-            </p>
-            <h2 className="text-4xl font-semibold leading-[0.95] tracking-tight text-[#262626] sm:text-6xl">
-              Stories worth <span className="font-light italic text-[#734E39]">sharing.</span>
-            </h2>
-          </div>
-
-          <div
-            role="note"
-            className="mb-10 border border-[#734E39]/25 bg-[#D9C2AD]/20 px-5 py-5 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7"
-          >
-            <p className="shrink-0 text-[10px] font-bold tracking-[0.16em] uppercase text-[#734E39]">
-              Demo content · not actual client reviews
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-[#262626]/75 sm:mt-0 sm:text-right">
-              These fictional examples are for preview only. Replace them with
-              verified client feedback before publishing.
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {SAMPLE_REVIEWS.map((review, index) => (
-              <article
-                key={review.type}
-                aria-label="Fictional sample review"
-                className="flex min-h-72 flex-col border border-[#734E39]/15 bg-white/70 p-6 sm:p-8"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-[9px] font-semibold tracking-[0.18em] uppercase text-[#734E39]">
-                    Sample review · {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <Quote aria-hidden="true" className="h-6 w-6 text-[#BF9B7A]" />
-                </div>
-                <blockquote className="mt-8 text-lg leading-relaxed tracking-tight text-[#262626] sm:text-xl">
-                  “{review.quote}”
-                </blockquote>
-                <p className="mt-auto border-t border-[#734E39]/15 pt-6 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#734E39]">
-                  {review.type} · placeholder
-                </p>
-              </article>
-            ))}
-          </div>
-
-          <div className="mt-12 flex flex-col gap-5 border-t border-[#734E39]/20 pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-lg font-medium text-[#262626]">
-              Have a project in mind?
-            </p>
+          <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-3xl">
+              <p className="mb-5 text-xs font-medium tracking-[0.28em] uppercase text-[#734E39]">
+                Client voices · HALF SOUL
+              </p>
+              <h2 className="text-4xl font-semibold leading-[0.95] tracking-tight text-[#262626] sm:text-6xl">
+                Stories worth <span className="font-light italic text-[#734E39]">sharing.</span>
+              </h2>
+            </div>
             <Link
-              href="#contact"
-              className="group inline-flex w-fit items-center gap-3 rounded-full bg-[#734E39] px-6 py-3.5 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#F6F3EE] transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#734E39]"
+              href="/reviews#share-review"
+              className="group inline-flex w-fit items-center gap-2 rounded-full border border-[#734E39]/40 px-5 py-3 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#734E39] transition-colors hover:bg-[#734E39] hover:text-[#F6F3EE]"
             >
-              Contact the studio
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              Share your story
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
+
+          {testimonials.length > 0 ? (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {testimonials.map((review, index) => (
+                <article
+                  key={review.id}
+                  className="flex min-h-72 flex-col border border-[#734E39]/15 bg-white/70 p-6 sm:p-8"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-[9px] font-semibold tracking-[0.18em] uppercase text-[#734E39]">
+                      Client story · {String(index + 1).padStart(2, "0")}
+                    </p>
+                    <Quote aria-hidden="true" className="h-6 w-6 text-[#BF9B7A]" />
+                  </div>
+                  <blockquote className="mt-8 text-lg leading-relaxed tracking-tight text-[#262626] sm:text-xl">
+                    “{review.quote}”
+                  </blockquote>
+                  <p className="mt-auto border-t border-[#734E39]/15 pt-6 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#734E39]">
+                    {review.author}
+                    {review.projectName ? ` · ${review.projectName}` : ""}
+                    {!review.projectName && review.role ? ` · ${review.role}` : ""}
+                  </p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="border border-[#734E39]/15 bg-white/70 px-6 py-10 text-center">
+              <p className="text-lg font-medium text-[#262626]">
+                Be the first to share your experience.
+              </p>
+              <Link
+                href="/reviews#share-review"
+                className="mt-4 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#734E39] hover:text-[#262626]"
+              >
+                Write the first review
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+          )}
+
         </div>
       </section>
 
@@ -920,9 +890,9 @@ export default function HomeClient({
     </main>
       <motion.div
         ref={heroLogoWrapperRef}
-        style={{ x: heroLogoX, y: heroLogoY }}
+        style={{ y: heroLogoY }}
         aria-hidden="true"
-        className="home-hero-logo pointer-events-none fixed left-auto right-[clamp(24px,6vw,96px)] top-[35%] z-30 w-[clamp(5rem,min(40vw,30svh),10rem)] -translate-y-1/2 lg:top-1/2 lg:w-[clamp(5rem,min(21vw,28svh),18rem)]"
+        className="home-hero-logo pointer-events-none fixed left-auto right-[clamp(24px,6vw,96px)] top-[35%] z-30 hidden w-[clamp(5rem,min(40vw,30svh),10rem)] -translate-y-1/2 lg:top-1/2 lg:block lg:w-[clamp(5rem,min(21vw,28svh),18rem)]"
       >
         <div className="relative aspect-square w-full">
           <div

@@ -327,24 +327,6 @@ export const SAMPLE_SERVICES: ServiceItem[] = [
   },
 ];
 
-export const SAMPLE_REVIEWS = [
-  {
-    type: "Residential sample",
-    quote:
-      "The rooms feel calm and connected, and the details make everyday life easier.",
-  },
-  {
-    type: "Whole-home sample",
-    quote:
-      "Warm materials, clear ideas, and a thoughtful process from the first plan to the finishing touches.",
-  },
-  {
-    type: "Living space sample",
-    quote:
-      "Our space feels more open, more personal, and much better suited to the way we live.",
-  },
-];
-
 export const APPROACH_STEPS = [
   {
     number: "01",

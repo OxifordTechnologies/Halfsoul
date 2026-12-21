@@ -1,96 +1,92 @@
 import React from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, Quote } from "lucide-react";
+import { connection } from "next/server";
+import { Mail, MapPin, Phone } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { SAMPLE_REVIEWS } from "@/lib/sample-data";
+import ContactForm from "@/components/ContactForm";
+import ReviewsExperience from "@/components/ReviewsExperience";
+import { getPublishedTestimonials } from "@/lib/testimonials";
 
 export const metadata: Metadata = {
   title: "Client Reviews",
   description:
-    "Preview sample client reviews for HALF SOUL INTERIORS. Replace these examples with verified feedback before publication.",
+    "Read client stories and share your experience with HALF SOUL INTERIORS.",
 };
 
-export default function ReviewsPage() {
+export default async function ReviewsPage() {
+  await connection();
+  const testimonials = await getPublishedTestimonials(60);
+
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1 bg-[#F6F3EE]">
-        <section className="relative flex min-h-[440px] items-end overflow-hidden bg-[#262626] pb-16 pt-32 text-[#F6F3EE] lg:min-h-[560px] lg:pb-20">
-          <div className="absolute inset-0">
-            <Image
-              src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2200&q=88"
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#262626]/90 via-[#262626]/55 to-[#262626]/20" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#262626]/80 via-transparent to-[#262626]/15" />
-          </div>
-          <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 lg:px-12">
-            <p className="mb-5 text-[10px] font-semibold tracking-[0.28em] uppercase text-[#D9C2AD]">
-              Client voices · HALF SOUL
-            </p>
-            <h1 className="max-w-4xl text-[clamp(3rem,8vw,7rem)] font-semibold leading-[0.9] tracking-[-0.06em]">
-              Stories worth
-              <br />
-              <span className="font-light italic text-[#D9C2AD]">sharing.</span>
-            </h1>
-          </div>
-        </section>
+        <ReviewsExperience initialReviews={testimonials} />
 
-        <section className="mx-auto max-w-[1440px] px-6 py-20 lg:px-12 lg:py-28">
-          <div
-            role="note"
-            className="mb-10 border border-[#734E39]/25 bg-[#D9C2AD]/20 px-5 py-5 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7"
-          >
-            <p className="shrink-0 text-[10px] font-bold tracking-[0.16em] uppercase text-[#734E39]">
-              Demo content · not actual client reviews
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-[#262626]/75 sm:mt-0 sm:text-right">
-              These fictional examples are for preview only. Replace them with
-              verified client feedback before publishing.
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {SAMPLE_REVIEWS.map((review, index) => (
-              <article
-                key={review.type}
-                aria-label="Fictional sample review"
-                className="flex min-h-72 flex-col border border-[#734E39]/15 bg-white/70 p-6 sm:p-8"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-[9px] font-semibold tracking-[0.18em] uppercase text-[#734E39]">
-                    Sample review · {String(index + 1).padStart(2, "0")}
+        <section
+          aria-labelledby="reviews-contact-heading"
+          className="border-t border-[#734E39]/20 bg-[#F6F3EE] py-20 lg:py-28"
+        >
+          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+              <div className="space-y-8 lg:col-span-5">
+                <div className="space-y-4">
+                  <p className="text-xs font-medium tracking-[0.28em] uppercase text-[#734E39]">
+                    Start your project
                   </p>
-                  <Quote aria-hidden="true" className="h-6 w-6 text-[#BF9B7A]" />
+                  <h2
+                    id="reviews-contact-heading"
+                    className="text-4xl font-semibold tracking-tight text-[#262626] sm:text-5xl"
+                  >
+                    Let&apos;s Discuss Your Space.
+                  </h2>
+                  <p className="text-base leading-relaxed text-[#262626]/75">
+                    Whether you are building a new residence, refining a
+                    penthouse, or shaping a commercial atelier, we&apos;d love
+                    to hear your story.
+                  </p>
                 </div>
-                <blockquote className="mt-8 text-lg leading-relaxed tracking-tight text-[#262626] sm:text-xl">
-                  “{review.quote}”
-                </blockquote>
-                <p className="mt-auto border-t border-[#734E39]/15 pt-6 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#734E39]">
-                  {review.type} · placeholder
-                </p>
-              </article>
-            ))}
-          </div>
 
-          <div className="mt-16 flex flex-col gap-5 border-t border-[#734E39]/20 pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-lg font-medium text-[#262626]">
-              Have a project in mind?
-            </p>
-            <Link
-              href="/contact"
-              className="group inline-flex w-fit items-center gap-3 rounded-full bg-[#734E39] px-6 py-3.5 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#F6F3EE] transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#734E39]"
-            >
-              Contact the studio
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Link>
+                <div className="space-y-5 border-t border-[#D9C2AD] pt-8 text-sm text-[#262626]/80">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#734E39]" />
+                    <div>
+                      <p className="font-semibold text-[#262626]">Studio</p>
+                      <p>Kochi &amp; Bengaluru, India</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#734E39]" />
+                    <div>
+                      <p className="font-semibold text-[#262626]">Phone</p>
+                      <a
+                        href="tel:+91473893464"
+                        className="transition-colors hover:text-[#734E39]"
+                      >
+                        +91 47389 3464
+                      </a>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#734E39]" />
+                    <div>
+                      <p className="font-semibold text-[#262626]">Email</p>
+                      <a
+                        href="mailto:studio@halfsoul.com"
+                        className="transition-colors hover:text-[#734E39]"
+                      >
+                        studio@halfsoul.com
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <ContactForm />
+              </div>
+            </div>
           </div>
         </section>
       </main>
