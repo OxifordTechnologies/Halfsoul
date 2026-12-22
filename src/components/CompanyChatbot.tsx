@@ -28,8 +28,13 @@ type Message = {
   text: string;
 };
 
+type CompanyReply = {
+  text: string;
+  followUps: string[];
+};
+
 const WELCOME_MESSAGE =
-  "I'm the HALF SOUL studio guide. Ask me about our services, design approach, locations, or how to begin a project.";
+  "I'm Soulmate, the HALF SOUL guide. Ask me about our services, design approach, locations, or how to begin a project.";
 
 const SUGGESTED_QUESTIONS = [
   "About our studio",
@@ -38,44 +43,68 @@ const SUGGESTED_QUESTIONS = [
   "Our design process",
 ];
 
-function getCompanyResponse(question: string) {
+function getCompanyResponse(question: string): CompanyReply {
   const query = question.toLowerCase();
 
   if (/where|location|kochi|bengaluru|bangalore|thodupuzha/.test(query)) {
-    return "HALF SOUL INTERIORS is based in Thodupuzha, Kerala. For a project enquiry, you can reach our studio at halfsoul.interiors@gmail.com.";
+    return {
+      text: "HALF SOUL INTERIORS is based in Thodupuzha, Kerala. For a project enquiry, you can reach our studio at halfsoul.interiors@gmail.com.",
+      followUps: ["How do we begin?", "About our studio", "Tell us about your project"],
+    };
   }
 
   if (/service|residential|commercial|space plan|what do you do/.test(query)) {
-    return "Our services include residential interior design, commercial interior design, and space planning. We shape each brief around the space, your needs, and how you want it to feel.";
+    return {
+      text: "Our services include residential interior design, commercial interior design, and space planning. We shape each brief around the space, your needs, and how you want it to feel.",
+      followUps: ["What is your design process?", "Can you handle residential projects?", "How do we begin?"],
+    };
   }
 
   if (/process|how|start|begin|stages/.test(query)) {
-    return "We begin by understanding your lifestyle and the space, then develop layouts, concepts, and material selections. From detailed design through execution and styling, we guide the project toward a considered handover.";
+    return {
+      text: "We begin by understanding your lifestyle and the space, then develop layouts, concepts, and material selections. From detailed design through execution and styling, we guide the project toward a considered handover.",
+      followUps: ["What services do you offer?", "Where is the studio?", "Tell us about your project"],
+    };
   }
 
   if (/material|style|value|approach|design/.test(query)) {
-    return "Our approach balances warm minimalism, honest natural materials, spatial harmony, and emotional comfort. We aim for refined spaces that feel personal and timeless.";
+    return {
+      text: "Our approach balances warm minimalism, honest natural materials, spatial harmony, and emotional comfort. We aim for refined spaces that feel personal and timeless.",
+      followUps: ["What services do you offer?", "What is your design process?", "Tell us about your project"],
+    };
   }
 
   if (/contact|email|reach|enquiry|enquire/.test(query)) {
-    return "You can contact HALF SOUL INTERIORS at halfsoul.interiors@gmail.com or send a project enquiry through our contact page.";
+    return {
+      text: "You can contact HALF SOUL INTERIORS at halfsoul.interiors@gmail.com or send a project enquiry through our contact page.",
+      followUps: ["How do we begin?", "Where is the studio?", "About our studio"],
+    };
   }
 
   if (/about|company|studio|who are|half soul/.test(query)) {
-    return "HALF SOUL INTERIORS is a luxury interior design studio based in Thodupuzha, Kerala. We create refined, timeless spaces that balance aesthetic precision with everyday comfort.";
+    return {
+      text: "HALF SOUL INTERIORS is a luxury interior design studio based in Thodupuzha, Kerala. We create refined, timeless spaces that balance aesthetic precision with everyday comfort.",
+      followUps: ["What services do you offer?", "What is your design process?", "Where is the studio?"],
+    };
   }
 
-  return "I can help with information about HALF SOUL INTERIORS, our services, design approach, locations, and project process. For a specific project, please contact our studio at halfsoul.interiors@gmail.com.";
+  return {
+    text: "I can help with information about HALF SOUL INTERIORS, our services, design approach, locations, and project process. For a specific project, please contact our studio at halfsoul.interiors@gmail.com.",
+    followUps: ["About our studio", "What services do you offer?", "How do we begin?"],
+  };
 }
 
 export default function CompanyChatbot() {
   const [isOpen, setIsOpen] = useState(false);
+  const [showLauncherLogo, setShowLauncherLogo] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     { id: 0, sender: "assistant", text: WELCOME_MESSAGE },
   ]);
+  const [followUps, setFollowUps] = useState<string[]>([]);
   const nextMessageId = useRef(1);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const logoTimeoutRef = useRef<number | null>(null);
   const panelTitleId = useId();
   const prefersReducedMotion = useReducedMotion();
 
@@ -87,17 +116,40 @@ export default function CompanyChatbot() {
     });
   }, [isOpen, messages, prefersReducedMotion]);
 
+  useEffect(() => {
+    if (isOpen || prefersReducedMotion) {
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      setShowLauncherLogo(true);
+      logoTimeoutRef.current = window.setTimeout(() => {
+        setShowLauncherLogo(false);
+      }, 2200);
+    }, 9000);
+
+    return () => {
+      window.clearInterval(interval);
+      if (logoTimeoutRef.current !== null) {
+        window.clearTimeout(logoTimeoutRef.current);
+        logoTimeoutRef.current = null;
+      }
+    };
+  }, [isOpen, prefersReducedMotion]);
+
   function sendQuestion(question: string) {
     const text = question.trim();
     if (!text) return;
 
     const visitorId = nextMessageId.current++;
     const responseId = nextMessageId.current++;
+    const reply = getCompanyResponse(text);
     setMessages((current) => [
       ...current,
       { id: visitorId, sender: "visitor", text },
-      { id: responseId, sender: "assistant", text: getCompanyResponse(text) },
+      { id: responseId, sender: "assistant", text: reply.text },
     ]);
+    setFollowUps(reply.followUps);
     setInput("");
   }
 
@@ -146,13 +198,13 @@ export default function CompanyChatbot() {
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-60" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
                     </span>
-                    Studio guide · Online
+                    Soulmate · Online
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                aria-label="Close studio guide"
+                aria-label="Close Soulmate"
                 onClick={() => setIsOpen(false)}
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#F6F3EE]/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9C2AD]"
               >
@@ -244,6 +296,36 @@ export default function CompanyChatbot() {
                 </div>
               )}
 
+              {messages.length > 1 && followUps.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-[9px] font-semibold tracking-[0.18em] uppercase text-[#8F735F]">
+                    Ask another question
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {followUps.map((question) =>
+                      question === "Tell us about your project" ? (
+                        <Link
+                          key={question}
+                          href="/contact"
+                          className="rounded-full border border-[#734E39]/20 bg-white px-3 py-2 text-[11px] font-medium text-[#734E39] transition-colors hover:border-[#734E39]/40 hover:bg-[#734E39]/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#734E39]"
+                        >
+                          {question}
+                        </Link>
+                      ) : (
+                        <button
+                          key={question}
+                          type="button"
+                          onClick={() => sendQuestion(question)}
+                          className="rounded-full border border-[#734E39]/20 bg-white px-3 py-2 text-[11px] font-medium text-[#734E39] transition-colors hover:border-[#734E39]/40 hover:bg-[#734E39]/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#734E39]"
+                        >
+                          {question}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                </div>
+              )}
+
               {messages.length > 1 && (
                 <Link
                   href="/contact"
@@ -271,7 +353,7 @@ export default function CompanyChatbot() {
                 id={`${panelTitleId}-input`}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                placeholder="Ask the studio guide..."
+                placeholder="Ask Soulmate..."
                 className="min-w-0 flex-1 rounded-full border border-[#D9C2AD]/60 bg-[#F6F3EE] px-4 py-3 text-[13px] text-[#262626] outline-none placeholder:text-[#262626]/45 focus:border-[#734E39] focus:ring-2 focus:ring-[#734E39]/15"
               />
               <button
@@ -289,17 +371,54 @@ export default function CompanyChatbot() {
 
       <button
         type="button"
-        aria-label={isOpen ? "Close studio guide" : "Open studio guide"}
+        aria-label={isOpen ? "Close Soulmate" : "Open Soulmate"}
         aria-expanded={isOpen}
-        onClick={() => setIsOpen((open) => !open)}
-        className="fixed bottom-4 right-4 z-[70] inline-flex h-14 items-center gap-2.5 rounded-full border border-[#D9C2AD]/60 bg-[#734E39] px-4 text-sm font-semibold text-[#F6F3EE] shadow-[0_10px_30px_rgba(38,38,38,0.24)] transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#734E39]"
+        onClick={() => {
+          setShowLauncherLogo(false);
+          setIsOpen((open) => !open);
+        }}
+        className={`fixed bottom-4 right-4 z-[70] inline-flex h-14 items-center justify-center gap-2.5 overflow-hidden rounded-full border border-[#D9C2AD]/60 bg-[#734E39] text-sm font-semibold text-[#F6F3EE] shadow-[0_10px_30px_rgba(38,38,38,0.24)] transition-[background-color,transform,width,padding] hover:-translate-y-0.5 hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#734E39] ${
+          showLauncherLogo && !isOpen ? "w-14 px-0" : "px-4"
+        }`}
       >
         {isOpen ? (
-          <X aria-hidden="true" className="h-5 w-5" />
+          <>
+            <X aria-hidden="true" className="h-5 w-5" />
+            <span>Close guide</span>
+          </>
+        ) : showLauncherLogo ? (
+          <motion.span
+            initial={
+              prefersReducedMotion
+                ? false
+                : { opacity: 0, rotate: -18, scale: 0.72 }
+            }
+            animate={{ opacity: 1, rotate: 360, scale: [1, 1.32, 1] }}
+            transition={{
+              opacity: { duration: prefersReducedMotion ? 0 : 0.2 },
+              rotate: { duration: prefersReducedMotion ? 0 : 1.8, ease: "easeInOut" },
+              scale: {
+                duration: prefersReducedMotion ? 0 : 1.8,
+                times: [0, 0.5, 1],
+                ease: "easeInOut",
+              },
+            }}
+            className="relative h-14 w-14 overflow-hidden rounded-full"
+          >
+            <Image
+              src="/brand/mark-beige.png"
+              alt="HALF SOUL"
+              fill
+              sizes="56px"
+              className="scale-[1.55] object-cover"
+            />
+          </motion.span>
         ) : (
-          <MessageCircle aria-hidden="true" className="h-5 w-5" />
+          <>
+            <MessageCircle aria-hidden="true" className="h-5 w-5" />
+            <span>Soulmate</span>
+          </>
         )}
-        <span>{isOpen ? "Close guide" : "Studio guide"}</span>
       </button>
     </>
   );
