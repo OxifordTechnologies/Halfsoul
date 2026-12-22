@@ -2,9 +2,10 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import BackToServicesButton from "@/components/BackToServicesButton";
 import { SAMPLE_SERVICES } from "@/lib/sample-data";
 
 export async function generateStaticParams() {
@@ -25,13 +26,7 @@ export default async function ServiceDetailPage({
       <Navbar />
       <main className="flex-1 pt-28 pb-24 bg-[#F6F3EE]">
         <div className="mx-auto max-w-6xl px-6 lg:px-10">
-          <Link
-            href="/services"
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase text-[#734E39] hover:text-[#262626] mb-10"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Services</span>
-          </Link>
+          <BackToServicesButton />
 
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center mb-16">
             <div className="lg:col-span-6 space-y-5">
