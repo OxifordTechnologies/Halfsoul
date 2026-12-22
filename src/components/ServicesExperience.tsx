@@ -13,17 +13,25 @@ import {
   useTransform,
 } from "framer-motion";
 import type { ServiceItem } from "@/lib/sample-data";
+import {
+  HOME_SERVICES_RETURN_HASH,
+  saveHomeServicesScroll,
+} from "@/lib/home-services-navigation";
 
 export default function ServicesExperience({
   services,
   journeyId = "services-experience",
   serviceListId = "service-list",
   headingAs = "h1",
+  returnToHomeScroll = false,
+  preloadImage = true,
 }: {
   services: ServiceItem[];
   journeyId?: string;
   serviceListId?: string;
   headingAs?: "h1" | "h2";
+  returnToHomeScroll?: boolean;
+  preloadImage?: boolean;
 }) {
   const journeyRef = useRef<HTMLElement>(null);
   const HeroHeading = headingAs;
@@ -124,9 +132,9 @@ export default function ServicesExperience({
               src={entranceImage}
               alt=""
               fill
-              priority
+              preload={preloadImage}
               sizes="100vw"
-              unoptimized
+              quality={88}
               className="object-cover object-center"
             />
           </motion.div>
@@ -271,7 +279,12 @@ export default function ServicesExperience({
                     className="h-full"
                   >
                     <Link
-                      href={`/services/${service.slug}`}
+                      href={`/services/${service.slug}${
+                        returnToHomeScroll ? HOME_SERVICES_RETURN_HASH : ""
+                      }`}
+                      onClick={() => {
+                        if (returnToHomeScroll) saveHomeServicesScroll();
+                      }}
                       className="group relative isolate flex h-full min-h-36 flex-col justify-end overflow-hidden rounded-2xl border border-white/35 bg-[#262626]/45 p-4 shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-[border-color,box-shadow] duration-300 hover:border-[#D9C2AD]/85 hover:shadow-[0_18px_42px_rgba(0,0,0,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9C2AD] sm:min-h-48 sm:p-5 lg:min-h-52 lg:p-6"
                     >
                       <Image

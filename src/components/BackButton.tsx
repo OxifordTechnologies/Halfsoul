@@ -1,7 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  HOME_SERVICES_RETURN_HASH,
+  queueHomeServicesScrollRestore,
+  restoreHomeServicesScroll,
+} from "@/lib/home-services-navigation";
 
 const HOME_SECTIONS = [
   { path: "/about", section: "about" },
@@ -15,7 +21,21 @@ export default function BackButton() {
   const pathname = usePathname();
   const router = useRouter();
 
+  useEffect(() => {
+    if (pathname === "/") restoreHomeServicesScroll();
+  }, [pathname]);
+
   function goBack() {
+    if (
+      pathname.startsWith("/services/") &&
+      window.location.hash === HOME_SERVICES_RETURN_HASH
+    ) {
+      router.replace(
+        queueHomeServicesScrollRestore() ? "/" : "/#services"
+      );
+      return;
+    }
+
     if (pathname === "/") {
       if (window.history.length > 1) router.back();
       return;

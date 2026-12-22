@@ -791,6 +791,8 @@ export default function HomeClient({
         journeyId="services"
         serviceListId="home-service-list"
         headingAs="h2"
+        returnToHomeScroll
+        preloadImage={false}
       />
 
       {/* Project portfolio */}
