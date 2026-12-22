@@ -36,6 +36,7 @@ interface HomeClientProps {
   projects: ProjectItem[];
   services: ServiceItem[];
   testimonials: PublishedTestimonial[];
+  testimonialsUnavailable: boolean;
 }
 
 function centerTestimonialCard(
@@ -61,6 +62,7 @@ export default function HomeClient({
   projects,
   services,
   testimonials,
+  testimonialsUnavailable,
 }: HomeClientProps) {
   const [activeStudioValue, setActiveStudioValue] = useState(0);
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(
@@ -1095,16 +1097,25 @@ export default function HomeClient({
             </>
           ) : (
             <div className="rounded-3xl border border-[#734E39]/15 bg-white/70 px-6 py-10 text-center">
-              <p className="text-lg font-medium text-[#262626]">
-                Be the first to share your experience.
-              </p>
-              <Link
-                href="/reviews#share-review"
-                className="mt-4 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#734E39] hover:text-[#262626]"
-              >
-                Write the first review
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
+              {testimonialsUnavailable ? (
+                <p role="status" className="text-sm text-[#262626]/75">
+                  Client stories are temporarily unavailable. Please try again
+                  later.
+                </p>
+              ) : (
+                <>
+                  <p className="text-lg font-medium text-[#262626]">
+                    Be the first to share your experience.
+                  </p>
+                  <Link
+                    href="/reviews#share-review"
+                    className="mt-4 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase text-[#734E39] hover:text-[#262626]"
+                  >
+                    Write the first review
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </>
+              )}
             </div>
           )}
         </div>

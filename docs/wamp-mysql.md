@@ -14,6 +14,10 @@
    ```
 
    URL-encode special characters in the password. Keep `.env` local and do not commit it.
+   For Vercel deployments, use a hosted MySQL database and set its externally
+   reachable connection URL as `DATABASE_URL` in the Vercel project's
+   Environment Variables. `127.0.0.1` refers to the Vercel runtime itself, not
+   your local WAMP server.
 4. Stop any running Next.js server for this project, then create/update the tables and generate the Prisma client:
 
    ```powershell

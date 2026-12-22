@@ -9,23 +9,38 @@ export interface PublishedTestimonial {
   createdAt: string;
 }
 
-export async function getPublishedTestimonials(take?: number) {
-  const testimonials = await prisma.testimonial.findMany({
-    where: { published: true },
-    orderBy: { createdAt: "desc" },
-    ...(take === undefined ? {} : { take }),
-    select: {
-      id: true,
-      quote: true,
-      author: true,
-      role: true,
-      projectName: true,
-      createdAt: true,
-    },
-  });
+export interface PublishedTestimonialsResult {
+  testimonials: PublishedTestimonial[];
+  unavailable: boolean;
+}
 
-  return testimonials.map((testimonial) => ({
-    ...testimonial,
-    createdAt: testimonial.createdAt.toISOString(),
-  }));
+export async function getPublishedTestimonials(
+  take?: number
+): Promise<PublishedTestimonialsResult> {
+  try {
+    const testimonials = await prisma.testimonial.findMany({
+      where: { published: true },
+      orderBy: { createdAt: "desc" },
+      ...(take === undefined ? {} : { take }),
+      select: {
+        id: true,
+        quote: true,
+        author: true,
+        role: true,
+        projectName: true,
+        createdAt: true,
+      },
+    });
+
+    return {
+      testimonials: testimonials.map((testimonial) => ({
+        ...testimonial,
+        createdAt: testimonial.createdAt.toISOString(),
+      })),
+      unavailable: false,
+    };
+  } catch (error) {
+    console.error("Could not load published testimonials.", error);
+    return { testimonials: [], unavailable: true };
+  }
 }

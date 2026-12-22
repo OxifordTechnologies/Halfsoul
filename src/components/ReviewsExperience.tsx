@@ -63,8 +63,10 @@ function isPublishedTestimonial(value: unknown): value is PublishedTestimonial {
 
 export default function ReviewsExperience({
   initialReviews,
+  testimonialsUnavailable,
 }: {
   initialReviews: PublishedTestimonial[];
+  testimonialsUnavailable: boolean;
 }) {
   const [reviews, setReviews] = useState(initialReviews);
   const [activeIndex, setActiveIndex] = useState(
@@ -531,12 +533,25 @@ export default function ReviewsExperience({
                 aria-hidden="true"
                 className="mx-auto mb-5 h-10 w-10 text-[#BF9B7A]"
               />
-              <h2 className="text-2xl font-medium tracking-tight text-[#734E39] sm:text-3xl">
-                Be the first to share your story.
-              </h2>
-              <p className="mt-3 text-sm leading-6 text-[#262626]/70">
-                Your experience can help someone else feel at home.
-              </p>
+              {testimonialsUnavailable ? (
+                <>
+                  <h2 className="text-2xl font-medium tracking-tight text-[#734E39] sm:text-3xl">
+                    Client stories are temporarily unavailable.
+                  </h2>
+                  <p role="status" className="mt-3 text-sm leading-6 text-[#262626]/70">
+                    Please try again later.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-2xl font-medium tracking-tight text-[#734E39] sm:text-3xl">
+                    Be the first to share your story.
+                  </h2>
+                  <p className="mt-3 text-sm leading-6 text-[#262626]/70">
+                    Your experience can help someone else feel at home.
+                  </p>
+                </>
+              )}
             </div>
           )}
         </div>

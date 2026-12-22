@@ -8,7 +8,8 @@ import { getPublishedTestimonials } from "@/lib/testimonials";
 
 export default async function HomePage() {
   await connection();
-  const testimonials = await getPublishedTestimonials(5);
+  const { testimonials, unavailable: testimonialsUnavailable } =
+    await getPublishedTestimonials(5);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -17,6 +18,7 @@ export default async function HomePage() {
         projects={SAMPLE_PROJECTS}
         services={SAMPLE_SERVICES}
         testimonials={testimonials}
+        testimonialsUnavailable={testimonialsUnavailable}
       />
       <Footer />
     </div>

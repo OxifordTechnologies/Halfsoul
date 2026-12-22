@@ -16,13 +16,17 @@ export const metadata: Metadata = {
 
 export default async function ReviewsPage() {
   await connection();
-  const testimonials = await getPublishedTestimonials(60);
+  const { testimonials, unavailable: testimonialsUnavailable } =
+    await getPublishedTestimonials(60);
 
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1 bg-[#F6F3EE]">
-        <ReviewsExperience initialReviews={testimonials} />
+        <ReviewsExperience
+          initialReviews={testimonials}
+          testimonialsUnavailable={testimonialsUnavailable}
+        />
 
         <section
           aria-labelledby="reviews-contact-heading"
