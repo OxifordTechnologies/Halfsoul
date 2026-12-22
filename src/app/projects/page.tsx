@@ -45,7 +45,7 @@ export default function ProjectsPage() {
               </p>
               <p className="hidden items-center gap-2 text-[9px] font-medium tracking-[0.2em] uppercase text-[#F6F3EE]/65 sm:flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#D9C2AD]" />
-                Kochi <span className="text-[#D9C2AD]/50">·</span> Bengaluru
+                Thodupuzha, Kerala
               </p>
             </div>
             <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">

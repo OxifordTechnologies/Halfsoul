@@ -57,7 +57,7 @@ export default async function ReviewsPage() {
                     <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#734E39]" />
                     <div>
                       <p className="font-semibold text-[#262626]">Studio</p>
-                      <p>Kochi &amp; Bengaluru, India</p>
+                      <p>Thodupuzha, Kerala</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
@@ -65,10 +65,10 @@ export default async function ReviewsPage() {
                     <div>
                       <p className="font-semibold text-[#262626]">Phone</p>
                       <a
-                        href="tel:+91473893464"
+                        href="tel:+919114311411"
                         className="transition-colors hover:text-[#734E39]"
                       >
-                        +91 47389 3464
+                        +91 9114 311 411
                       </a>
                     </div>
                   </div>
@@ -77,10 +77,10 @@ export default async function ReviewsPage() {
                     <div>
                       <p className="font-semibold text-[#262626]">Email</p>
                       <a
-                        href="mailto:studio@halfsoul.com"
+                        href="mailto:halfsoul.interiors@gmail.com"
                         className="transition-colors hover:text-[#734E39]"
                       >
-                        studio@halfsoul.com
+                        halfsoul.interiors@gmail.com
                       </a>
                     </div>
                   </div>

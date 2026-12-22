@@ -24,10 +24,10 @@ export default function PrivacyPage() {
             published publicly immediately. To request a correction or removal,
             contact us at{" "}
             <a
-              href="mailto:studio@halfsoul.com"
+              href="mailto:halfsoul.interiors@gmail.com"
               className="font-medium text-[#734E39] underline underline-offset-4"
             >
-              studio@halfsoul.com
+              halfsoul.interiors@gmail.com
             </a>
             .
           </p>

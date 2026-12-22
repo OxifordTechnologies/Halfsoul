@@ -41,8 +41,8 @@ const SUGGESTED_QUESTIONS = [
 function getCompanyResponse(question: string) {
   const query = question.toLowerCase();
 
-  if (/where|location|kochi|bengaluru|bangalore/.test(query)) {
-    return "HALF SOUL INTERIORS serves clients in Kochi and Bengaluru. For a project enquiry, you can reach our studio at studio@halfsoul.com.";
+  if (/where|location|kochi|bengaluru|bangalore|thodupuzha/.test(query)) {
+    return "HALF SOUL INTERIORS is based in Thodupuzha, Kerala. For a project enquiry, you can reach our studio at halfsoul.interiors@gmail.com.";
   }
 
   if (/service|residential|commercial|space plan|what do you do/.test(query)) {
@@ -58,14 +58,14 @@ function getCompanyResponse(question: string) {
   }
 
   if (/contact|email|reach|enquiry|enquire/.test(query)) {
-    return "You can contact HALF SOUL INTERIORS at studio@halfsoul.com or send a project enquiry through our contact page.";
+    return "You can contact HALF SOUL INTERIORS at halfsoul.interiors@gmail.com or send a project enquiry through our contact page.";
   }
 
   if (/about|company|studio|who are|half soul/.test(query)) {
-    return "HALF SOUL INTERIORS is a luxury interior design studio serving Kochi and Bengaluru. We create refined, timeless spaces that balance aesthetic precision with everyday comfort.";
+    return "HALF SOUL INTERIORS is a luxury interior design studio based in Thodupuzha, Kerala. We create refined, timeless spaces that balance aesthetic precision with everyday comfort.";
   }
 
-  return "I can help with information about HALF SOUL INTERIORS, our services, design approach, locations, and project process. For a specific project, please contact our studio at studio@halfsoul.com.";
+  return "I can help with information about HALF SOUL INTERIORS, our services, design approach, locations, and project process. For a specific project, please contact our studio at halfsoul.interiors@gmail.com.";
 }
 
 export default function CompanyChatbot() {

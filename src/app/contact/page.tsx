@@ -38,7 +38,7 @@ export default function ContactPage() {
                   <MapPin className="h-5 w-5 text-[#734E39] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-[#262626]">Studio</p>
-                    <p>Kochi &amp; Bengaluru, India</p>
+                    <p>Thodupuzha, Kerala</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -46,10 +46,10 @@ export default function ContactPage() {
                   <div>
                     <p className="font-semibold text-[#262626]">Phone</p>
                     <a
-                      href="tel:+91473893464"
+                      href="tel:+919114311411"
                       className="hover:text-[#734E39] transition-colors"
                     >
-                      +91 47389 3464
+                      +91 9114 311 411
                     </a>
                   </div>
                 </div>
@@ -58,10 +58,10 @@ export default function ContactPage() {
                   <div>
                     <p className="font-semibold text-[#262626]">Email</p>
                     <a
-                      href="mailto:studio@halfsoul.com"
+                      href="mailto:halfsoul.interiors@gmail.com"
                       className="hover:text-[#734E39] transition-colors"
                     >
-                      studio@halfsoul.com
+                      halfsoul.interiors@gmail.com
                     </a>
                   </div>
                 </div>

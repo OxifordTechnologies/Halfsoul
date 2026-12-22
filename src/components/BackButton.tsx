@@ -3,16 +3,28 @@
 import { ArrowLeft } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
+const HOME_SECTIONS = [
+  { path: "/about", section: "about" },
+  { path: "/services", section: "services" },
+  { path: "/projects", section: "projects" },
+  { path: "/reviews", section: "reviews" },
+  { path: "/contact", section: "contact" },
+] as const;
+
 export default function BackButton() {
   const pathname = usePathname();
   const router = useRouter();
 
   function goBack() {
-    if (window.history.length > 1) {
-      router.back();
-    } else if (pathname !== "/") {
-      router.replace("/");
+    if (pathname === "/") {
+      if (window.history.length > 1) router.back();
+      return;
     }
+
+    const homeSection = HOME_SECTIONS.find(
+      ({ path }) => pathname === path || pathname.startsWith(`${path}/`)
+    )?.section;
+    router.replace(homeSection ? `/#${homeSection}` : "/");
   }
 
   return (

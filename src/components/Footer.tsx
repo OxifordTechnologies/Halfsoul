@@ -67,21 +67,21 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-[#D9D9D9]/80">
               <li className="flex items-start gap-3">
                 <MapPin className="h-4 w-4 text-[#BF9B7A] shrink-0 mt-0.5" />
-                <span>Kochi &amp; Bengaluru, India</span>
+                <span>Thodupuzha, Kerala</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="h-4 w-4 text-[#BF9B7A] shrink-0" />
-                <a href="tel:+91473893464" className="hover:text-[#D9C2AD] transition-colors">
-                  +91 47389 3464
+                <a href="tel:+919114311411" className="hover:text-[#D9C2AD] transition-colors">
+                  +91 9114 311 411
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-4 w-4 text-[#BF9B7A] shrink-0" />
                 <a
-                  href="mailto:studio@halfsoul.com"
+                  href="mailto:halfsoul.interiors@gmail.com"
                   className="hover:text-[#D9C2AD] transition-colors"
                 >
-                  studio@halfsoul.com
+                  halfsoul.interiors@gmail.com
                 </a>
               </li>
             </ul>

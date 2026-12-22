@@ -317,11 +317,11 @@ export default function HomeClient({
           {
             autoAlpha: 1,
             x: 0,
-            duration: 0.65,
-            stagger: 0.12,
+            duration: desktopReveal ? 0.65 : 0.42,
+            stagger: desktopReveal ? 0.12 : 0.07,
             ease: "power2.out",
           },
-          desktopReveal ? 1.82 : 3.45
+          desktopReveal ? 1.82 : ">"
         );
       }
 
@@ -380,6 +380,7 @@ export default function HomeClient({
     ) return;
 
     gsap.registerPlugin(ScrollTrigger);
+    const mobile = window.matchMedia("(max-width: 639px)").matches;
     const context = gsap.context(() => {
       gsap.set(lightLogo, { autoAlpha: 1 });
       gsap.set(brownLogo, { autoAlpha: 0 });
@@ -395,7 +396,7 @@ export default function HomeClient({
         .to(lightLogo, { autoAlpha: 0, ease: "none" }, 0)
         .to(brownLogo, { autoAlpha: 1, ease: "none" }, 0);
 
-      if (window.matchMedia("(max-width: 639px)").matches) {
+      if (mobile) {
         gsap.to(logoPosition, {
           x: () =>
             window.innerWidth - 24 - logo.getBoundingClientRect().right,
@@ -415,8 +416,8 @@ export default function HomeClient({
         ease: "none",
         scrollTrigger: {
           trigger: philosophy,
-          start: "top 92%",
-          end: "top 78%",
+          start: mobile ? "top 50%" : "top 92%",
+          end: mobile ? "top 30%" : "top 78%",
           scrub: true,
         },
       });
@@ -669,7 +670,7 @@ export default function HomeClient({
               <div className="mb-6 flex items-center justify-end gap-3 sm:justify-start">
                 <span aria-hidden="true" className="h-px w-8 shrink-0 bg-[#734E39]" />
                 <p className="text-[9px] font-semibold tracking-[0.22em] uppercase text-[#734E39] sm:text-[10px]">
-                  About the studio <span className="ml-2 font-medium text-[#262626]/50">Kochi · Bengaluru</span>
+                  About the studio <span className="ml-2 font-medium text-[#262626]/50">Thodupuzha, Kerala</span>
                 </p>
               </div>
               <h2
@@ -1145,15 +1146,15 @@ export default function HomeClient({
                   <MapPin aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#734E39]" />
                   <div>
                     <p className="font-semibold text-[#262626]">Studio</p>
-                    <p>Kochi &amp; Bengaluru, India</p>
+                    <p>Thodupuzha, Kerala</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Phone aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#734E39]" />
                   <div>
                     <p className="font-semibold text-[#262626]">Phone</p>
-                    <a href="tel:+91473893464" className="transition-colors hover:text-[#734E39]">
-                      +91 47389 3464
+                    <a href="tel:+919114311411" className="transition-colors hover:text-[#734E39]">
+                      +91 9114 311 411
                     </a>
                   </div>
                 </div>
@@ -1161,8 +1162,8 @@ export default function HomeClient({
                   <Mail aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#734E39]" />
                   <div>
                     <p className="font-semibold text-[#262626]">Email</p>
-                    <a href="mailto:studio@halfsoul.com" className="transition-colors hover:text-[#734E39]">
-                      studio@halfsoul.com
+                    <a href="mailto:halfsoul.interiors@gmail.com" className="transition-colors hover:text-[#734E39]">
+                      halfsoul.interiors@gmail.com
                     </a>
                   </div>
                 </div>
